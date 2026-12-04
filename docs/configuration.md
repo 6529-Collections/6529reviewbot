@@ -321,6 +321,11 @@ That profile assumes one configured provider/model lane for model-backed
 reviews. If central `REVIEWBOT_REVIEW_LANES` contains multiple ordinary lanes,
 raise or narrow caps deliberately after reviewing budget and worker capacity.
 
+A repository turns on the advisory `language` kind with a `language` key that
+pins a 6529 Writer release and maps paths to voices. The App validates the key
+like every other key, so deploy an App build that knows the kind before any
+repository adds it. See [language-review.md](language-review.md).
+
 See [repository-config.md](repository-config.md).
 
 ## Job Ledger
@@ -708,6 +713,22 @@ produce a model-backed comment.
 For Anthropic Claude Opus 4.8 and 4.7, the bot omits `temperature` because
 those Messages API models reject non-default sampling parameters. Other
 Anthropic models keep using `REVIEW_TEMPERATURE`.
+
+The `language` kind has its own limits, each with a hard maximum:
+
+```text
+REVIEW_LANGUAGE_MAX_FILES=40
+REVIEW_LANGUAGE_MAX_FILE_CHARS=60000
+REVIEW_LANGUAGE_MAX_CALLS=4
+REVIEW_LANGUAGE_MAX_OUTPUT_TOKENS=8000
+REVIEW_LANGUAGE_PROVIDER_TIMEOUT_MS=240000
+REVIEW_LANGUAGE_UNCALIBRATED=warn
+REVIEW_LANGUAGE_PYTHON=python3
+REVIEW_LANGUAGE_WRITER_CACHE_DIR=
+```
+
+`REVIEW_MAX_INPUT_CHARS` bounds each of its prompts, and it never truncates a
+graded text. See [language-review.md](language-review.md#operator-settings).
 
 ## OpenAI Options
 

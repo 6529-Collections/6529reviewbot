@@ -52,7 +52,9 @@ Repository config can:
 - select provider/model lanes from the centrally allowed lane set;
 - lower the max jobs per delivery;
 - add stricter admission rules;
-- add or lower budget caps.
+- add or lower budget caps;
+- turn on the advisory `language` kind and set its 6529 Writer release and
+  voices.
 
 Repository config cannot:
 
@@ -138,6 +140,7 @@ privacy-evidence
 signer-ux
 glm-swarm
 responsiveness
+language
 ```
 
 `reviewKinds.initial` may include any allowed kind except `followup`.
@@ -153,6 +156,9 @@ enabled only for `6529-Collections/6529Stream` or an intentionally equivalent
 contract repo.
 `responsiveness` runs the deterministic GitHub Actions viewport workflow, not
 a model provider lane.
+`language` grades changed text with 6529 Writer's language judge. It needs the
+`language` key below, and `reviewKinds.followup` may list it to grade again
+after each push.
 
 `lanes` may be written as objects:
 
@@ -202,6 +208,28 @@ enforce > warn > off
 Budget caps are merged by taking the lower non-empty cap for each scope and
 period. If only repo config defines a cap, that cap is added. If only central
 policy defines a cap, central policy remains in force.
+
+`language` sets the advisory language review:
+
+```text
+language:
+  writer: v0.9.0                # approved 6529 Writer release tag, required
+  voice: technical              # voice of a file no pattern matches, required
+  voices:                       # path pattern to voice, first match wins
+    "contracts/**": solidity
+  include: ["**/*.md"]          # files to grade, this is the default
+  exclude: [CHANGELOG.md]       # files never to grade
+  uncalibrated: warn            # or skip
+```
+
+The voices are `developer`, `solidity`, `technical`, `interface`,
+`editorial`, and `curatorial`. The key is required when `reviewKinds.initial`
+or `reviewKinds.followup` lists `language`. The release must also be approved
+in the bot's `config/language-judge.json`; the App accepts any well-formed tag
+so that a config does not turn invalid when the approved list changes, and the
+review job reports an unapproved tag in a PR notice. `uncalibrated: skip` can
+only make the central `REVIEW_LANGUAGE_UNCALIBRATED` policy stricter. See
+[language-review.md](language-review.md).
 
 ## Operational Guidance
 

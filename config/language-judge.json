@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "comment": "The 6529 Writer releases the language review kind may run, each pinned to its commit, and the calibration result of each model in each voice at that release. Add a result with bin/language-calibration.cjs. See docs/language-review.md.",
+  "writerRepository": "6529-Collections/6529-writer",
+  "releases": [
+    {
+      "tag": "v0.9.0",
+      "commit": "82dc76965018ea294a1caf9aa33a601f05e46299",
+      "approvedOn": "2026-12-04",
+      "notes": "Rubric 1.0, 149 calibration passages in six voices.",
+      "calibration": []
+    }
+  ]
+}

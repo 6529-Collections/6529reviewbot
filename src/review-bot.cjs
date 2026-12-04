@@ -306,11 +306,25 @@ const KIND_CONFIGS = {
       "Only report deterministic runner findings from the captured route/context checks.",
     ],
   },
+  language: {
+    label: "language review",
+    cleanVerdict: "Passes",
+    verdicts: "Passes | Below the pass mark | Partly graded",
+    objective:
+      "Grade the public text this PR changes with the language judge of the 6529 Writer release the repository pins, in the voice its config sets for each file.",
+    focus: [
+      "The pinned 6529 Writer release builds the grading prompt; src/language-review.cjs runs this kind, not the generic prompt.",
+      "The review is advisory: it sets no commit status and fails no check.",
+    ],
+  },
 };
 
 async function main(forcedKind) {
   const args = parseArgs(process.argv.slice(2));
   const kind = normalizeKind(forcedKind || args.kind || env("REVIEW_KIND", "general"));
+  if (kind === "language") {
+    throw new Error("The language review kind runs through bin/language-review.cjs, not the generic review prompt.");
+  }
   const config = KIND_CONFIGS[kind];
   const settings = readSettings(args, kind);
 
@@ -1808,7 +1822,19 @@ function emptyUsage() {
   };
 }
 
-function buildComment({ kind, config, settings, pr, headSha, shortSha, changedFiles, changedLineCount, modelBody }) {
+function buildComment({
+  kind,
+  config,
+  settings,
+  pr,
+  headSha,
+  shortSha,
+  changedFiles,
+  changedLineCount,
+  modelBody,
+  extraMetadata = {},
+  includeAgentPrompt = true,
+}) {
   const lane = reviewLane(settings);
   const marker = commentMarker(kind, settings, shortSha);
   const metadata = {
@@ -1825,9 +1851,15 @@ function buildComment({ kind, config, settings, pr, headSha, shortSha, changedFi
     changedLines: changedLineCount,
     createdAt: new Date().toISOString(),
   };
+  // A kind may add fields to its marker; it cannot replace the fields every marker carries.
+  for (const [key, value] of Object.entries(extraMetadata || {})) {
+    if (!Object.prototype.hasOwnProperty.call(metadata, key)) {
+      metadata[key] = value;
+    }
+  }
   const cleanBody = stripGeneratedHeading(modelBody, config, shortSha).trim();
   const visibleBody = cleanBody || `**Verdict**: ${cleanVerdict(config)}`;
-  const agentPromptSection = shouldIncludeAgentPromptSection(config, visibleBody)
+  const agentPromptSection = includeAgentPrompt && shouldIncludeAgentPromptSection(config, visibleBody)
     ? [
         "",
         buildAgentPromptSection({
@@ -1840,12 +1872,21 @@ function buildComment({ kind, config, settings, pr, headSha, shortSha, changedFi
       ]
     : [];
   return [
-    `<!-- ${BOT_MARKER}:${JSON.stringify(metadata)} -->`,
+    `<!-- ${BOT_MARKER}:${markerJson(metadata)} -->`,
     `## 6529bot ${config.label} - ${shortSha}`,
     "",
     visibleBody,
     ...agentPromptSection,
   ].join("\n");
+}
+
+// Marker metadata sits inside an HTML comment. Escaping <, > and & keeps a value such as a file
+// path from closing the comment early; JSON.parse reads the escapes back unchanged.
+function markerJson(metadata) {
+  return JSON.stringify(metadata)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026");
 }
 
 function shouldIncludeAgentPromptSection(config, visibleBody) {
@@ -2233,6 +2274,7 @@ module.exports = {
   countChangedLines,
   buildFileContextBundle,
   buildComment,
+  markerJson,
   buildBudgetSkipComment,
   buildOperationalFailureComment,
   reviewLane,

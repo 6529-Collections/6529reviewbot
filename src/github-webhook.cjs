@@ -22,6 +22,7 @@ const REVIEW_KINDS = [
   "signer-ux",
   "glm-swarm",
   "responsiveness",
+  "language",
 ];
 const INITIAL_REVIEW_KINDS = ["general", "wcag", "i18n", "security"];
 

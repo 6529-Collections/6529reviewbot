@@ -60,6 +60,7 @@ The review label and allowed verdicts are tied to the review kind:
 | `privacy-evidence` | `privacy and evidence review` | `No privacy/evidence findings`, `Needs changes`, `Blocking issues` |
 | `signer-ux` | `signer UX review` | `No signer UX findings`, `Needs changes`, `Blocking issues` |
 | `responsiveness` | `responsiveness review` | `Responsive checks passed`, `Needs changes`, `Review did not run` |
+| `language` | `language review` | `Passes`, `Below the pass mark`, `Partly graded` |
 
 The first visible body line should be a verdict and should use one of the
 allowed verdicts for the review kind.
@@ -114,6 +115,11 @@ Every posted bot comment begins with an HTML comment:
 This marker records bounded operational metadata such as review kind, provider,
 model, lane, head SHA, repository, PR number, changed-file count, changed-line
 count, and creation time.
+
+The `language` kind adds `advisory`, `writer`, `writerCommit`, `grade`,
+`passes`, `voices`, and `texts` to its marker, and posts a
+`language-notice` marker when a pass cannot grade anything. See
+[language-review.md](language-review.md#the-comment).
 
 Hidden metadata is not a user-facing API. Follow-up reviews trust metadata only
 from configured bot authors, and hidden bot markers are stripped before prior

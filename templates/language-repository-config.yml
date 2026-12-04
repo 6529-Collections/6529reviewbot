@@ -1,0 +1,22 @@
+# Example .github/6529bot.yml for a 6529 repository that runs the advisory
+# language review. Copy the language key and the language entries in
+# reviewKinds into the repository's existing file; see docs/language-review.md.
+# Deploy an App build that knows the language kind before adding it.
+version: 1
+enabled: true
+
+reviewKinds:
+  allowed: [general, followup, security, language]
+  initial: [general, security, language]
+  followup: [followup, language]
+
+language:
+  writer: v0.9.0
+  voice: technical
+  voices:
+    "AGENTS.md": developer
+    "CONTRIBUTING.md": developer
+    "contracts/**": solidity
+    "src/**": developer
+  exclude:
+    - CHANGELOG.md

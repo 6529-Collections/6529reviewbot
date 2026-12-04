@@ -19,6 +19,7 @@ const reviewWorkflowDocPath = "docs/review-workflows.md";
 const SPECIAL_BIN_CALLS = {
   "glm-swarm": 'require("../src/glm-swarm-review.cjs").main()',
   responsiveness: 'require("../src/responsiveness-review.cjs").main()',
+  language: 'require("../src/language-review.cjs").main()',
 };
 const REVIEW_BOT_CONFIG_EXEMPT_KINDS = new Set(["glm-swarm"]);
 

@@ -41,6 +41,8 @@ const requiredCommandCases = [
   { command: "/6529bot review glm-swarm", reviewKinds: ["glm-swarm"] },
   { command: "/6529bot responsiveness", reviewKinds: ["responsiveness"] },
   { command: "/6529bot review responsiveness", reviewKinds: ["responsiveness"] },
+  { command: "/6529bot language", reviewKinds: ["language"] },
+  { command: "/6529bot review language", reviewKinds: ["language"] },
   { command: "/6529bot help", reviewKinds: [] },
   { command: "@6529bot review wcag i18n", reviewKinds: ["wcag", "i18n"] },
 ];

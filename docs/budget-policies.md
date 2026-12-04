@@ -80,7 +80,7 @@ Supported scopes:
   `deploy-actions`, `auth-api`, `db-lambda`, `media-external`,
   `stream-contracts`, `safe-write`, `release-deploy`, `privacy-evidence`,
   `signer-ux`, `glm-swarm`, or
-  `responsiveness`.
+  `responsiveness`. The advisory `language` kind is a valid value as well.
 
 Responsiveness jobs also record provider `github` and model
 `actions-ubuntu-latest` for GitHub Actions compute budget accounting. That is
