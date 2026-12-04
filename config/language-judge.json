@@ -16,6 +16,13 @@
       "approvedOn": "2026-12-04",
       "notes": "Same grading prompt, rubric scale, voice pages and 149 calibration passages as v0.9.0; two lines of the core guide changed wording, and judge score skips code-fence lines.",
       "calibration": []
+    },
+    {
+      "tag": "v0.10.0",
+      "commit": "cdf144d43dd35fa4be8c430338a9e923dc855efb",
+      "approvedOn": "2026-12-04",
+      "notes": "Same grading prompt, core guide and voice pages as v0.9.1. Two technical calibration references are ruled 7 (cb9faaae8de from 9, ce8ea9ad686 from 8), the rubric's alt-text rule is reworded, and judge score adds a line under each voice with no truth control. Results from earlier releases do not carry over.",
+      "calibration": []
     }
   ]
 }
