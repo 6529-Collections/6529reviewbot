@@ -45,6 +45,8 @@ const HARD_LIMITS = {
   maxCommentsChars: 200000,
   providerTimeoutMs: 600000,
 };
+const THINKING_EFFORTS = ["low", "medium", "high", "xhigh", "max"];
+const DEFAULT_THINKING_EFFORT = "medium";
 const FRONTEND_POLICY_CONTEXT_KINDS = new Set(["wcag", "i18n"]);
 const FRONTEND_POLICY_CONTEXT_FILES = {
   wcag: [
@@ -567,6 +569,7 @@ function readSettings(args, kind) {
     postFailureComment: parseBool(args.postFailureComment || env("REVIEW_POST_FAILURE_COMMENT", "true")),
     trustedMarkerAuthors: csvEnv("REVIEW_TRUSTED_MARKER_AUTHORS", DEFAULT_TRUSTED_MARKER_AUTHORS),
     reasoningEffort: env("REVIEW_REASONING_EFFORT", "low"),
+    thinkingEffort: enumEnv("REVIEW_THINKING_EFFORT", DEFAULT_THINKING_EFFORT, THINKING_EFFORTS),
     verbosity: env("REVIEW_VERBOSITY", "low"),
     openaiReasoningMode: enumEnv("REVIEW_OPENAI_REASONING", "auto", ["auto", "always", "never"]),
     openaiVerbosityMode: enumEnv("REVIEW_OPENAI_VERBOSITY", "auto", ["auto", "always", "never"]),
@@ -1567,8 +1570,7 @@ function requireProviderReviewText(providerResult, settings) {
   };
 }
 
-async function callAnthropic(settings, prompt) {
-  const key = requiredSecret("ANTHROPIC_API_KEY", settings.provider);
+function anthropicRequestBody(settings, prompt) {
   const userContent = Array.isArray(prompt.user) ? prompt.user : String(prompt.user || "");
   const body = {
     model: settings.model,
@@ -1579,6 +1581,25 @@ async function callAnthropic(settings, prompt) {
   if (shouldSendAnthropicTemperature(settings.model)) {
     body.temperature = settings.temperature;
   }
+  // A model that thinks by default gets its effort set explicitly, so a change of the API's
+  // default cannot change the depth of a review or a calibrated language grade.
+  if (modelThinksByDefault("anthropic", settings.model)) {
+    body.output_config = { effort: thinkingEffort(settings.thinkingEffort) };
+  }
+  return body;
+}
+
+function thinkingEffort(value) {
+  const effort = String(value || process.env.REVIEW_THINKING_EFFORT || DEFAULT_THINKING_EFFORT);
+  if (!THINKING_EFFORTS.includes(effort)) {
+    throw new Error(`REVIEW_THINKING_EFFORT must be one of ${THINKING_EFFORTS.join(", ")}. Got '${effort}'.`);
+  }
+  return effort;
+}
+
+async function callAnthropic(settings, prompt) {
+  const key = requiredSecret("ANTHROPIC_API_KEY", settings.provider);
+  const body = anthropicRequestBody(settings, prompt);
   const response = await httpJson(
     "https://api.anthropic.com/v1/messages",
     {
@@ -2314,6 +2335,8 @@ module.exports = {
   getLocalPrDiffBundle,
   shouldSendAnthropicTemperature,
   modelThinksByDefault,
+  anthropicRequestBody,
+  DEFAULT_THINKING_EFFORT,
   openAIModelCapabilities,
   shouldSendOpenAIOption,
   providerErrorSummary,

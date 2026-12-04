@@ -64,7 +64,7 @@ function checkDefaultDraft(findings) {
   if (draft.release !== "v0.1.0") {
     findings.push("default release notes draft must use the package version with v prefix.");
   }
-  if (draft.modelCatalog.providers.anthropic.defaultModel !== "claude-opus-4-8") {
+  if (draft.modelCatalog.providers.anthropic.defaultModel !== "claude-opus-5-5") {
     findings.push("release notes draft must include the default Anthropic model.");
   }
   if (!draft.modelCatalog.providers.openrouter.requireExplicitModel) {
@@ -74,7 +74,7 @@ function checkDefaultDraft(findings) {
   for (const snippet of [
     "# 6529reviewbot v0.1.0",
     "Status: pre-v1 dogfood/community-review release.",
-    "Providers/models: anthropic:claude-opus-4-8",
+    "Providers/models: anthropic:claude-opus-5-5",
     "openrouter:explicit required",
     "Provider console readiness evidence:",
     "IAM and secret custody evidence:",

@@ -107,7 +107,7 @@ run and stored only in the artifact URL, so the route does not need a database.
 
 When `REVIEWBOT_RESPONSIVENESS_AI_ENABLED=true`, the comment job sends the
 deterministic summary plus the screenshot set to Anthropic Opus
-(`REVIEWBOT_RESPONSIVENESS_AI_MODEL`, default `claude-opus-4-8`). The AI
+(`REVIEWBOT_RESPONSIVENESS_AI_MODEL`, default the model catalog's Anthropic model, `claude-opus-5-5`). The AI
 summary becomes the top of the PR comment and the deterministic runner output
 moves into an expandable details block. The workflow still records the GitHub
 Actions compute row, and records the Opus call separately as

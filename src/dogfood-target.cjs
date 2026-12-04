@@ -208,8 +208,15 @@ function reviewKindsCheck(config, mode) {
 
 function lanesCheck(config) {
   const lanes = config.lanes || [];
+  // Since 2026-12-04 repositories leave `lanes` out and follow the one central default lane, so a
+  // model change is one central setting.
   if (lanes.length === 0) {
-    return check("lanes", "Provider/model lanes", "error", "No explicit provider/model lane is configured.");
+    return check(
+      "lanes",
+      "Provider/model lanes",
+      "ok",
+      "No lanes key: the repository follows the central REVIEWBOT_REVIEW_LANES default."
+    );
   }
   if (lanes.length > 1) {
     return check(

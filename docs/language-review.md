@@ -156,7 +156,8 @@ at 1.
 Claude Opus 5.5 always thinks, and its thinking counts against `max_tokens`,
 so `REVIEW_LANGUAGE_MAX_OUTPUT_TOKENS` defaults to 16000. It rejects
 `temperature`, so the bot leaves it out, as it does for Claude Opus 4.7 and 4.8.
-It runs at the API's default effort.
+It runs at medium effort, which `REVIEW_THINKING_EFFORT` sets explicitly and which
+is also the API's default for Opus 5.5, the setting its calibration ran at.
 
 To move the kind to another model, change `LANGUAGE_REVIEW_LANE`, add the model
 to `config/model-catalog.json` and its price to the usage ledger, deploy the App

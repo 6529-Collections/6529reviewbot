@@ -144,7 +144,7 @@ Provider defaults:
 
 ```text
 REVIEWBOT_MODEL_CATALOG_PATH=config/model-catalog.json
-REVIEW_DEFAULT_ANTHROPIC_MODEL=claude-opus-4-8
+REVIEW_DEFAULT_ANTHROPIC_MODEL=claude-opus-5-5
 REVIEW_DEFAULT_OPENAI_MODEL=gpt-5.5
 REVIEW_DEFAULT_OPENROUTER_MODEL=
 ```
@@ -175,18 +175,22 @@ The central App expands admitted events into review jobs. Each job has one
 review kind and one provider/model lane.
 
 ```text
-REVIEWBOT_REVIEW_LANES=anthropic:claude-opus-4-8,openai:gpt-5.5
+REVIEWBOT_REVIEW_LANES=anthropic:claude-opus-5-5
 REVIEWBOT_MAX_JOBS_PER_DELIVERY=12
 ```
 
 Leave `REVIEWBOT_REVIEW_LANES` empty to create one lane from `REVIEW_PROVIDER`
 and `REVIEW_MODEL`, or from the provider default variables above.
 
+Production runs one central lane, `anthropic:claude-opus-5-5` at medium effort,
+and repositories leave `lanes` out of their config so they follow it. A model
+change is then this one setting.
+
 `REVIEWBOT_OPT_IN_REVIEW_LANES` lists lanes that a repository may name in its
-`lanes` key but that no repository gets by default:
+`lanes` key but that no repository gets by default (empty in production):
 
 ```text
-REVIEWBOT_OPT_IN_REVIEW_LANES=anthropic:claude-opus-5-5
+REVIEWBOT_OPT_IN_REVIEW_LANES=openai:gpt-5.5
 ```
 
 A repository without `lanes` keeps `REVIEWBOT_REVIEW_LANES` alone, so adding an
@@ -383,7 +387,7 @@ REVIEWBOT_WORKER_INCLUDE_OUTPUT=false
 REVIEWBOT_RESPONSIVENESS_ESTIMATED_COST_USD=1
 REVIEWBOT_RESPONSIVENESS_VISUAL_ESTIMATED_COST_USD=5
 REVIEWBOT_RESPONSIVENESS_AI_ENABLED=false
-REVIEWBOT_RESPONSIVENESS_AI_MODEL=claude-opus-4-8
+REVIEWBOT_RESPONSIVENESS_AI_MODEL=claude-opus-5-5
 REVIEWBOT_RESPONSIVENESS_AI_MAX_IMAGES=48
 REVIEWBOT_RESPONSIVENESS_AI_MAX_SOURCE_IMAGE_BYTES=40000000
 REVIEWBOT_RESPONSIVENESS_AI_MAX_IMAGE_BYTES=8000000
@@ -701,6 +705,7 @@ REVIEW_POST_FAILURE_COMMENT=true
 REVIEW_PROVIDER_TIMEOUT_MS=120000
 REVIEW_THINKING_MAX_OUTPUT_TOKENS=16000
 REVIEW_THINKING_PROVIDER_TIMEOUT_MS=360000
+REVIEW_THINKING_EFFORT=medium
 REVIEW_TEMPERATURE=0
 ```
 
@@ -716,6 +721,13 @@ them the engine uses the larger of `REVIEW_MAX_OUTPUT_TOKENS` and
 `claude-opus-4-8` produced over the 60 days before it was set (3,233 tokens),
 which leaves room for thinking. Opus 4.7 and 4.8 think only when asked and keep
 the ordinary limits.
+
+For the same models the engine sets the effort explicitly, as
+`output_config.effort`, from `REVIEW_THINKING_EFFORT` (`low`, `medium`, `high`,
+`xhigh` or `max`; default `medium`). `medium` is also Opus 5.5's API default,
+so the language lane's calibration, which ran at the API default, still applies.
+The responsiveness visual review gets the same output floor when its model
+thinks by default.
 
 `REVIEW_DRAFT_PR_MODE` controls the worker's final source check for draft PRs.
 The central `review-job.yml` sets it to `allow` because webhook admission has

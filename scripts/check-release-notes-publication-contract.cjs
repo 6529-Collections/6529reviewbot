@@ -199,7 +199,7 @@ function checkModelPriceOverrideDisclosure(findings) {
   const missingEvidence = validateReleaseNotesPublication(
     completeReleaseNotesFixture().replace(
       "Accepted model-price overrides: none",
-      "Accepted model-price overrides: --allow-stale-source for anthropic:claude-opus-4-8"
+      "Accepted model-price overrides: --allow-stale-source for anthropic:claude-opus-5-5"
     )
   );
   if (missingEvidence.ready) {
@@ -212,7 +212,7 @@ function checkModelPriceOverrideDisclosure(findings) {
   const acceptedOverride = validateReleaseNotesPublication(
     completeReleaseNotesFixture().replace(
       "Accepted model-price overrides: none",
-      "Accepted model-price overrides: --allow-stale-source accepted for anthropic:claude-opus-4-8 with private operator evidence in the release runbook"
+      "Accepted model-price overrides: --allow-stale-source accepted for anthropic:claude-opus-5-5 with private operator evidence in the release runbook"
     )
   );
   if (!acceptedOverride.ready) {
@@ -431,8 +431,8 @@ This release is intended for 6529 maintainers dogfooding \`6529bot\`.
 - Container image digest, if used: not used for this dogfood release
 - Container publish plan evidence: reviewed or explicitly not used for dogfood
 - GitHub App permissions/events: reviewed manifest packet
-- Providers/models: anthropic:claude-opus-4-8
-- Default Anthropic model: claude-opus-4-8
+- Providers/models: anthropic:claude-opus-5-5
+- Default Anthropic model: claude-opus-5-5
 - Provider console readiness evidence: model availability, quotas, caps, alerts, and disablement path reviewed
 - Repository config template: templates/dogfood-command-only-config.yml
 - Budget mode and caps: enforce with conservative dogfood caps

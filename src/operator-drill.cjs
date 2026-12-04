@@ -128,7 +128,7 @@ function writeDrillModelPriceFile(now) {
         prices: [
           {
             provider: "anthropic",
-            model: "claude-opus-4-8",
+            model: "claude-opus-5-5",
             inputUsdPerMillion: 1,
             cachedInputUsdPerMillion: 0.5,
             outputUsdPerMillion: 5,

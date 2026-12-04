@@ -86,7 +86,7 @@ function parseReviewLane(value, env = process.env) {
   const match = String(value).match(/^([a-z0-9_-]+)\s*[:=]\s*(.+)$/i);
   if (!match) {
     throw new Error(
-      `Invalid REVIEWBOT_REVIEW_LANES entry '${value}'. Use provider:model, for example anthropic:claude-opus-4-8.`
+      `Invalid REVIEWBOT_REVIEW_LANES entry '${value}'. Use provider:model, for example anthropic:claude-opus-5-5.`
     );
   }
   const provider = match[1];

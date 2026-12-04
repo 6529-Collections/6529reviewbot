@@ -6,10 +6,12 @@ defaults. It keeps model updates explicit and reviewable.
 ## Current Defaults
 
 ```text
-anthropic  claude-opus-4-8
+anthropic  claude-opus-5-5
 openai     gpt-5.5
 openrouter explicit model required
 ```
+
+The bot runs `claude-opus-5-5` at medium effort, set by `REVIEW_THINKING_EFFORT`.
 
 OpenRouter intentionally has no built-in default because routing choices affect
 provider trust, latency, and cost. Configure OpenRouter with an explicit lane:
@@ -70,10 +72,10 @@ router/model pair and the budget policy has been reviewed for that route.
   "defaultProvider": "anthropic",
   "providers": {
     "anthropic": {
-      "defaultModel": "claude-opus-4-8",
+      "defaultModel": "claude-opus-5-5",
       "requireExplicitModel": false,
       "models": {
-        "claude-opus-4-8": {
+        "claude-opus-5-5": {
           "status": "default",
           "notes": "Why this model is the default."
         }

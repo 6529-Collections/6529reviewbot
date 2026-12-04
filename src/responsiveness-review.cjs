@@ -4,12 +4,14 @@ const fs = require("fs");
 const path = require("path");
 const sharp = require("sharp");
 const { safeErrorLine } = require("./diagnostics.cjs");
+const { defaultModelForProvider } = require("./model-catalog.cjs");
 const {
   REVIEW_KIND_CONFIGS,
   buildComment,
   callAnthropic,
   commentMarker,
   estimateUsageCostForRecord,
+  modelThinksByDefault,
   postComment,
   requireProviderReviewText,
   reviewLane,
@@ -182,7 +184,13 @@ function visualReviewSettingsFromEnv(args = {}, env = process.env) {
     args.visualModel ||
     env.REVIEWBOT_RESPONSIVENESS_AI_MODEL ||
     env.REVIEW_DEFAULT_ANTHROPIC_MODEL ||
-    "claude-opus-4-8";
+    defaultModelForProvider(provider);
+  const configuredMaxOutputTokens = boundedPositiveInt(
+    args.visualMaxOutputTokens || env.REVIEWBOT_RESPONSIVENESS_AI_MAX_OUTPUT_TOKENS || "1800",
+    "REVIEWBOT_RESPONSIVENESS_AI_MAX_OUTPUT_TOKENS",
+    256,
+    32000
+  );
   return {
     enabled: parseBool(args.visualReview || env.REVIEWBOT_RESPONSIVENESS_AI_ENABLED || "false"),
     failClosed: parseBool(env.REVIEWBOT_RESPONSIVENESS_AI_FAIL_CLOSED || "false"),
@@ -232,14 +240,18 @@ function visualReviewSettingsFromEnv(args = {}, env = process.env) {
       40,
       95
     ),
-    maxOutputTokens: boundedPositiveInt(
-      args.visualMaxOutputTokens ||
-        env.REVIEWBOT_RESPONSIVENESS_AI_MAX_OUTPUT_TOKENS ||
-        "1800",
-      "REVIEWBOT_RESPONSIVENESS_AI_MAX_OUTPUT_TOKENS",
-      256,
-      8000
-    ),
+    // A model that thinks by default spends part of max_tokens on thinking (see review-bot.cjs).
+    maxOutputTokens: modelThinksByDefault(provider, model)
+      ? Math.max(
+          configuredMaxOutputTokens,
+          boundedPositiveInt(
+            env.REVIEW_THINKING_MAX_OUTPUT_TOKENS || "16000",
+            "REVIEW_THINKING_MAX_OUTPUT_TOKENS",
+            256,
+            32000
+          )
+        )
+      : configuredMaxOutputTokens,
     providerTimeoutMs: boundedPositiveInt(
       args.visualProviderTimeoutMs ||
         env.REVIEWBOT_RESPONSIVENESS_AI_PROVIDER_TIMEOUT_MS ||

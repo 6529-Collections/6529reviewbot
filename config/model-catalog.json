@@ -3,16 +3,16 @@
   "defaultProvider": "anthropic",
   "providers": {
     "anthropic": {
-      "defaultModel": "claude-opus-4-8",
+      "defaultModel": "claude-opus-5-5",
       "requireExplicitModel": false,
       "models": {
         "claude-opus-4-8": {
-          "status": "default",
-          "notes": "Default Anthropic lane requested for 6529bot. Update this catalog when the default model changes."
+          "status": "available",
+          "notes": "The default Anthropic lane until 2026-12-04, when 6529bot moved to claude-opus-5-5."
         },
         "claude-opus-5-5": {
-          "status": "available",
-          "notes": "Fixed lane of the language review kind (src/review-job.cjs LANGUAGE_REVIEW_LANE); its calibration results are in config/language-judge.json."
+          "status": "default",
+          "notes": "Default Anthropic lane for 6529bot since 2026-12-04, at medium effort (REVIEW_THINKING_EFFORT), and the fixed lane of the language review kind (src/review-job.cjs LANGUAGE_REVIEW_LANE). Update this catalog when the default model changes."
         }
       }
     },

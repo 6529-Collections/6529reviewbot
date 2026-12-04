@@ -44,7 +44,7 @@
     },
     {
       "scopeType": "model",
-      "scopeValue": "claude-opus-4-8",
+      "scopeValue": "claude-opus-5-5",
       "dailyUsd": 15,
       "weeklyUsd": 75,
       "monthlyUsd": 250,
