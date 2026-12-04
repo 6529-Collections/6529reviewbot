@@ -172,9 +172,9 @@ const settings = withEnv(
 );
 
 assert.equal(settings.provider, "anthropic");
-assert.equal(settings.model, "claude-opus-4-8");
+assert.equal(settings.model, "claude-opus-5-5");
 assert.equal(settings.requestor, "maintainer");
-assert.equal(settings.providerTimeoutMs, 120000);
+assert.equal(settings.providerTimeoutMs, 360000, "the default model thinks, so it gets the thinking timeout");
 assert.deepEqual(settings.trustedMarkerAuthors, ["6529bot[bot]", "github-actions[bot]"]);
 assert.deepEqual(
   reviewBot.usageMetadata(settings, { changedFiles: 1 }),
@@ -185,7 +185,7 @@ const glmSwarmSettings = withEnv(
     GH_REPO: "6529-Collections/example",
     PR_NUMBER: "7",
     REVIEW_PROVIDER: "anthropic",
-    REVIEW_MODEL: "claude-opus-4-8",
+    REVIEW_MODEL: "claude-opus-5-5",
     REVIEW_USAGE_ENABLED: "false",
   },
   () => glmSwarmReview.readSettings({}, process.env)
@@ -1583,7 +1583,7 @@ const promptWithFrontendHints = reviewBot.buildPrompt({
   settings: {
     repo: frontendReviewHints.FRONTEND_REPO,
     provider: "anthropic",
-    model: "claude-opus-4-8",
+    model: "claude-opus-5-5",
     maxCommentsChars: 10000,
     maxDiffChars: 100000,
     largePrChangedLines: 500,
@@ -1849,10 +1849,10 @@ assert.equal(envTemplatesCheck.checkEnvTemplates().files.length, 3);
 assert.equal(envTemplatesCheck.isSensitiveTemplateKey("REVIEWBOT_ALERTS_WEBHOOK_URL"), true);
 assert.equal(envTemplatesCheck.isSensitiveTemplateKey("REVIEWBOT_GITHUB_APP_TOKEN_REFRESH_BUFFER_SECONDS"), false);
 const catalog = modelCatalog.loadModelCatalog();
-assert.equal(catalog.providers.anthropic.defaultModel, "claude-opus-4-8");
+assert.equal(catalog.providers.anthropic.defaultModel, "claude-opus-5-5");
 assert.equal(modelCatalog.defaultModelForProvider("openrouter"), "");
 assert.equal(modelDefaultsCheck.checkModelDefaults().providers, 3);
-assert.equal(modelDefaultsCheck.anthropicDefaultLane(catalog), "anthropic:claude-opus-4-8");
+assert.equal(modelDefaultsCheck.anthropicDefaultLane(catalog), "anthropic:claude-opus-5-5");
 assert.equal(providerContractCheck.checkProviderContract().providers, 3);
 assert.equal(providerAdapterCheck.checkProviderAdapters().providers, 3);
 assert.equal(ledgerPrivacyCheck.checkLedgerPrivacyContract().ledgers, 3);
@@ -1932,7 +1932,7 @@ const modelPriceFile = modelPrices.validateModelPriceFile({
   prices: [
     {
       provider: "anthropic",
-      model: "claude-opus-4-8",
+      model: "claude-opus-5-5",
       inputUsdPerMillion: 1,
       outputUsdPerMillion: 2,
       effectiveFrom: "2026-06-12T00:00:00.000Z",
@@ -1955,7 +1955,7 @@ assert.throws(
       prices: [
         {
           provider: "anthropic",
-          model: "claude-opus-4-8",
+          model: "claude-opus-5-5",
           inputUsdPerMillion: 1,
           outputUsdPerMillion: 2,
           effectiveFrom: "2026-06-12T00:00:00.000Z",
@@ -1977,17 +1977,17 @@ assert(!renderedModelPriceSql.includes("x".repeat(1001)));
 assert(!renderedModelPriceSql.includes("token=sk-proj-"));
 const currentPriceStatement = modelPrices.currentModelPriceStatement("reviewbot", {
   provider: "anthropic",
-  model: "claude-opus-4-8",
+  model: "claude-opus-5-5",
   at: "2026-06-12T01:00:00.000Z",
 });
 assert.match(currentPriceStatement.sql, /effective_from <= cast\(:at_ts as timestamptz\)/);
 assert.equal(
   currentPriceStatement.parameters.find((param) => param.name === "model").value.stringValue,
-  "claude-opus-4-8"
+  "claude-opus-5-5"
 );
 const modelPriceRecord = [
   { stringValue: "anthropic" },
-  { stringValue: "claude-opus-4-8" },
+  { stringValue: "claude-opus-5-5" },
   { stringValue: "1" },
   { stringValue: "0.1" },
   { stringValue: "2" },
@@ -2105,7 +2105,7 @@ assert.throws(
       prices: [
         {
           provider: "anthropic",
-          model: "claude-opus-4-8",
+          model: "claude-opus-5-5",
           inputUsdPerMillion: 0,
           outputUsdPerMillion: 1,
           effectiveFrom: "2026-06-12T00:00:00.000Z",
@@ -2155,7 +2155,7 @@ assert.throws(
       prices: [
         {
           provider: "anthropic",
-          model: "claude-opus-4-8",
+          model: "claude-opus-5-5",
           inputUsdPerMillion: 1,
           effectiveFrom: "2026-06-12T00:00:00.000Z",
           sourceUrl: "https://example.com/provider-pricing",
@@ -2174,7 +2174,7 @@ const lookedUpPrice = modelPrices.readCurrentModelPrice({
   schema: "reviewbot",
 }, {
   provider: "anthropic",
-  model: "claude-opus-4-8",
+  model: "claude-opus-5-5",
   at: "2026-06-12T01:00:00.000Z",
 }, {
   executeStatement: (settings, sql, parameters, options) => {
@@ -2191,7 +2191,7 @@ assert.equal(
   reviewBot.estimateUsageCostForRecord(
     {
       provider: "anthropic",
-      model: "claude-opus-4-8",
+      model: "claude-opus-5-5",
       usageLedger: {
         enabled: true,
         failClosed: false,
@@ -2213,7 +2213,7 @@ assert.equal(
   reviewBot.estimateUsageCostForRecord(
     {
       provider: "anthropic",
-      model: "claude-opus-4-8",
+      model: "claude-opus-5-5",
       usageLedger: {
         enabled: true,
         failClosed: false,
@@ -2501,7 +2501,7 @@ const dogfoodReport = dogfoodReadiness.collectDogfoodReadiness({
 assert.equal(dogfoodReport.ready, true);
 assert.equal(dogfoodReport.checks.repositoryConfigs.count, 3);
 assert.equal(dogfoodReport.checks.budgetPolicies.enabledPolicyCount > 0, true);
-assert.equal(dogfoodReport.checks.modelCatalog.defaultModel, "claude-opus-4-8");
+assert.equal(dogfoodReport.checks.modelCatalog.defaultModel, "claude-opus-5-5");
 assert.equal(
   JSON.stringify(dogfoodReport).includes("123456789012"),
   false
@@ -2610,7 +2610,7 @@ operatorWorkspace.createOperatorWorkspace({
 const promotionPreflightEnv = {
   GITHUB_WEBHOOK_SECRET: "secret",
   REVIEW_PROVIDER: "anthropic",
-  REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-4-8",
+  REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-5-5",
   REVIEWBOT_WORKER_ADAPTER: "noop",
   REVIEW_USAGE_ENABLED: "false",
   REVIEWBOT_JOB_LEDGER_ENABLED: "false",
@@ -2630,7 +2630,7 @@ fs.writeFileSync(
       prices: [
         {
           provider: "anthropic",
-          model: "claude-opus-4-8",
+          model: "claude-opus-5-5",
           inputUsdPerMillion: 1,
           cachedInputUsdPerMillion: 0.5,
           outputUsdPerMillion: 5,
@@ -3120,8 +3120,8 @@ const usageWriteResult = usageLedger.writeUsageEvent(
     workflowJob: "review",
     reviewKind: "general",
     provider: "anthropic",
-    model: "claude-opus-4-8",
-    lane: "anthropic:claude-opus-4-8",
+    model: "claude-opus-5-5",
+    lane: "anthropic:claude-opus-5-5",
     requestId: "request-1",
     providerResponseId: "response-1",
     inputTokens: 10,
@@ -3161,7 +3161,7 @@ const jobInsert = jobLedger.buildJobEventInsert("reviewbot", {
   prNumber: 12,
   reviewKind: "general",
   provider: "anthropic",
-  model: "claude-opus-4-8",
+  model: "claude-opus-5-5",
   metadata: { budgetCode: "within_budget" },
 });
 assert.match(jobInsert.sql, /ai_review_job_events/);
@@ -3176,7 +3176,7 @@ const redactedJobEvent = jobLedger.normalizeJobLedgerEvent({
   repoFullName: "6529-Collections/example",
   reviewKind: "general",
   provider: "anthropic",
-  model: "claude-opus-4-8",
+  model: "claude-opus-5-5",
   reason:
     "failed with Bearer abcdefghijklmnopqrstuvwxyz123456 and sk-proj-abcdefghijklmnopqrstuvwx123456",
   metadata: {
@@ -3203,7 +3203,7 @@ const jobWriteResult = jobLedger.writeJobEvent(
     prNumber: 12,
     reviewKind: "general",
     provider: "anthropic",
-    model: "claude-opus-4-8",
+    model: "claude-opus-5-5",
     accepted: true,
   },
   {
@@ -3253,7 +3253,7 @@ assert.deepEqual(
 const preflightEnv = {
   GITHUB_WEBHOOK_SECRET: "secret",
   REVIEW_PROVIDER: "anthropic",
-  REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-4-8",
+  REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-5-5",
   REVIEWBOT_WORKER_ADAPTER: "noop",
   REVIEW_USAGE_ENABLED: "false",
   REVIEWBOT_JOB_LEDGER_ENABLED: "false",
@@ -5088,8 +5088,8 @@ assert.equal(selfReviewInitialPlan.jobs.length, 3);
 assert.deepEqual(
   selfReviewInitialPlan.jobs.map((job) => `${job.reviewKind}:${job.lane}`),
   [
-    "general:anthropic:claude-opus-4-8",
-    "security:anthropic:claude-opus-4-8",
+    "general:anthropic:claude-opus-5-5",
+    "security:anthropic:claude-opus-5-5",
     "glm-swarm:openrouter:z-ai-glm-5.2",
   ]
 );
@@ -5294,7 +5294,7 @@ commands:
   enabled: true
 lanes:
   - provider: anthropic
-    model: claude-opus-4-8
+    model: claude-opus-5-5
   - openai:gpt-5.5
 limits:
   maxJobsPerDelivery: 4
@@ -5383,12 +5383,12 @@ const failedHydratedCommentEventPromise =
   githubAppIntegration.hydratePullRequestContext(missingCommentEvent);
 
 const defaultJobPolicy = reviewJob.reviewJobPolicyFromEnv({
-  REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-4-8",
+  REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-5-5",
 });
 assert.equal(defaultJobPolicy.maxJobsPerDelivery, 12);
 
 const twoLanePolicy = reviewJob.reviewJobPolicyFromEnv({
-  REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-4-8,openai:gpt-5.5,anthropic:claude-opus-4-8",
+  REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-5-5,openai:gpt-5.5,anthropic:claude-opus-5-5",
   REVIEWBOT_MAX_JOBS_PER_DELIVERY: "20",
 });
 // Explicit REVIEWBOT_REVIEW_LANES entries should not need a valid
@@ -5402,7 +5402,7 @@ assert.deepEqual(
 );
 assert.deepEqual(
   twoLanePolicy.lanes.map((lane) => `${lane.provider}:${lane.model}`),
-  ["anthropic:claude-opus-4-8", "openai:gpt-5.5"]
+  ["anthropic:claude-opus-5-5", "openai:gpt-5.5"]
 );
 const reviewJobs = reviewJob.createReviewJobs(
   normalizedPullRequest,
@@ -5439,7 +5439,7 @@ const glmSwarmJobs = reviewJob.createReviewJobs(
     createdAt: "2026-06-11T00:00:00.000Z",
   },
   {
-    lanes: [{ provider: "anthropic", model: "claude-opus-4-8" }],
+    lanes: [{ provider: "anthropic", model: "claude-opus-5-5" }],
     maxJobsPerDelivery: 8,
   }
 );
@@ -5481,7 +5481,7 @@ const runtimeFilteredJobs = runtimeControl.filterRuntimeControlJobs(
   reviewJobs,
   runtimeControl.runtimeControlPolicyFromEnv({
     REVIEWBOT_DISABLED_PROVIDERS: "openai",
-    REVIEWBOT_DISABLED_MODELS: "claude-opus-4-8",
+    REVIEWBOT_DISABLED_MODELS: "claude-opus-5-5",
   })
 );
 assert.equal(runtimeFilteredJobs.jobs.length, 0);
@@ -5492,7 +5492,7 @@ const repoJobPolicy = repositoryConfig.mergeRepositoryJobPolicy(twoLanePolicy, p
 assert.equal(repoJobPolicy.maxJobsPerDelivery, 4);
 assert.deepEqual(
   repoJobPolicy.lanes.map((lane) => `${lane.provider}:${lane.model}`),
-  ["anthropic:claude-opus-4-8", "openai:gpt-5.5"]
+  ["anthropic:claude-opus-5-5", "openai:gpt-5.5"]
 );
 const filteredJobPolicy = repositoryConfig.mergeRepositoryJobPolicy(twoLanePolicy, {
   ...parsedRepoConfig,
@@ -6270,7 +6270,7 @@ const usageEvents = [
     requestor: "maintainer",
     reviewKind: "general",
     provider: "anthropic",
-    model: "claude-opus-4-8",
+    model: "claude-opus-5-5",
     totalTokens: 1000,
     actualCostUsd: 1.25,
   },
@@ -6301,7 +6301,7 @@ assert.equal(publicUsageSummary.totals.averageCostPerPrUsd, 1);
 assert.equal(publicUsageSummary.analysis.budgetSkipRate, 50);
 assert.equal(publicUsageSummary.analysis.averageTokensPerReviewRun, 875);
 assert.equal(publicUsageSummary.analysis.averageTokensPerPr, 875);
-assert.equal(publicUsageSummary.analysis.topCostProviderModel.key, "anthropic:claude-opus-4-8");
+assert.equal(publicUsageSummary.analysis.topCostProviderModel.key, "anthropic:claude-opus-5-5");
 assert.equal(publicUsageSummary.analysis.topCostProviderModel.costSharePercent, 62.5);
 assert.equal(publicUsageSummary.byDay[0].averageCostUsd, 1);
 assert.equal(publicUsageSummary.byRepo.some((item) => item.key === "private"), true);
@@ -6440,7 +6440,7 @@ const alertEvents = [
     requestor: "maintainer",
     reviewKind: "general",
     provider: "anthropic",
-    model: "claude-opus-4-8",
+    model: "claude-opus-5-5",
     actualCostUsd: 9,
   },
   {
@@ -6450,7 +6450,7 @@ const alertEvents = [
     requestor: "maintainer",
     reviewKind: "general",
     provider: "anthropic",
-    model: "claude-opus-4-8",
+    model: "claude-opus-5-5",
     actualCostUsd: 1,
   },
   {
@@ -6460,7 +6460,7 @@ const alertEvents = [
     requestor: "maintainer",
     reviewKind: "general",
     provider: "anthropic",
-    model: "claude-opus-4-8",
+    model: "claude-opus-5-5",
     actualCostUsd: 1,
   },
 ];
@@ -6644,7 +6644,7 @@ assert.throws(
 const budgetSubject = budgetAdmission.budgetSubjectFromEvent(
   normalizedPullRequest,
   { requestor: "maintainer" },
-  { provider: "anthropic", model: "claude-opus-4-8" }
+  { provider: "anthropic", model: "claude-opus-5-5" }
 );
 assert.equal(budgetSubject.repo, "6529-Collections/example");
 assert.equal(budgetAdmission.evaluateBudgetAdmission({
@@ -6709,7 +6709,7 @@ const deliveryReservation = budgetAdmission.budgetReservationForDecision({
   subject: {
     ...budgetSubject,
     provider: "anthropic",
-    model: "claude-opus-4-8",
+    model: "claude-opus-5-5",
     reviewKinds: ["general"],
   },
 });
@@ -6774,8 +6774,8 @@ const usageEventRecordForPaging = (index) => [
   { stringValue: "review-job" },
   { stringValue: "general" },
   { stringValue: "anthropic" },
-  { stringValue: "claude-opus-4-8" },
-  { stringValue: "anthropic:claude-opus-4-8" },
+  { stringValue: "claude-opus-5-5" },
+  { stringValue: "anthropic:claude-opus-5-5" },
   { longValue: 10 },
   { longValue: 0 },
   { longValue: 20 },
@@ -6946,8 +6946,8 @@ const usageApiLedgerRecord = [
   { stringValue: "job" },
   { stringValue: "general" },
   { stringValue: "anthropic" },
-  { stringValue: "claude-opus-4-8" },
-  { stringValue: "anthropic:claude-opus-4-8" },
+  { stringValue: "claude-opus-5-5" },
+  { stringValue: "anthropic:claude-opus-5-5" },
   { longValue: 100 },
   { longValue: 25 },
   { longValue: 50 },
@@ -9196,7 +9196,7 @@ appServer.handleGitHubWebhook({
       requestor: "github_pat_abcdefghijklmnopqrstuvwxyz1234567890",
       reviewKind: "general",
       provider: "anthropic",
-      model: "claude-opus-4-8",
+      model: "claude-opus-5-5",
       actualCostUsd: 9,
     }],
     budgetPolicies: [{

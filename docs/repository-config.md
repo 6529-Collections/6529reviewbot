@@ -78,12 +78,6 @@ reviewKinds:
 commands:
   enabled: true
 
-lanes:
-  - provider: anthropic
-    model: claude-opus-4-8
-  - provider: openai
-    model: gpt-5.5
-
 limits:
   maxJobsPerDelivery: 8
 
@@ -160,37 +154,33 @@ a model provider lane.
 `language` key below, and `reviewKinds.followup` may list it to grade again
 after each push.
 
+Leave `lanes` out unless a repository needs a lane other than the central
+default. Without it the repository follows central `REVIEWBOT_REVIEW_LANES`, so
+a model change is one central setting for every repository.
+
 `lanes` may be written as objects:
 
 ```yaml
 lanes:
   - provider: anthropic
-    model: claude-opus-4-8
+    model: claude-opus-5-5
 ```
 
 or strings:
 
 ```yaml
 lanes:
-  - anthropic:claude-opus-4-8
+  - anthropic:claude-opus-5-5
 ```
 
 The App keeps the lanes that central `REVIEWBOT_REVIEW_LANES` or
 `REVIEWBOT_OPT_IN_REVIEW_LANES` allows and drops the rest. If none is allowed,
 the review kinds run on the central `REVIEWBOT_REVIEW_LANES`.
 
-An opt-in lane runs only for a repository that names it. To move a
-repository's code review to Claude Opus 5.5, when the central policy allows it
-as an opt-in lane:
-
-```text
-lanes:
-  - provider: anthropic
-    model: claude-opus-5-5
-```
-
-Name both lanes to get two reviews per kind, one from each model. The
-`language` and `glm-swarm` kinds keep their fixed lanes whatever `lanes` says.
+An opt-in lane (`REVIEWBOT_OPT_IN_REVIEW_LANES`) runs only for a repository
+that names it. Naming two lanes gives two reviews per kind, one from each
+model. The `language` and `glm-swarm` kinds keep their fixed lanes whatever
+`lanes` says.
 
 `limits.maxJobsPerDelivery` is merged by taking the lower value between central
 policy and repo config.

@@ -129,11 +129,9 @@ function checkAnthropicLaneConfigs(catalog, configTexts, findings) {
     const text = configTexts[configPath] || fs.readFileSync(path.join(root, configPath), "utf8");
     const config = YAML.parse(text);
     const lanes = Array.isArray(config?.lanes) ? config.lanes : [];
+    // A config may leave `lanes` out and follow the central default lane; a lane it does name must
+    // be the catalog default.
     const anthropicLanes = lanes.filter((lane) => lane?.provider === "anthropic");
-    if (!anthropicLanes.length) {
-      findings.push(`${configPath} must include an Anthropic starter lane.`);
-      continue;
-    }
     for (const lane of anthropicLanes) {
       if (lane.model !== expected) {
         findings.push(`${configPath} Anthropic lane must use '${expected}'.`);

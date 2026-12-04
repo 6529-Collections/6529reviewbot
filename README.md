@@ -645,15 +645,16 @@ Provider defaults:
 
 ```text
 REVIEWBOT_MODEL_CATALOG_PATH=config/model-catalog.json
-REVIEW_DEFAULT_ANTHROPIC_MODEL=claude-opus-4-8
+REVIEW_DEFAULT_ANTHROPIC_MODEL=claude-opus-5-5
 REVIEW_DEFAULT_OPENAI_MODEL=gpt-5.5
 REVIEW_DEFAULT_OPENROUTER_MODEL=
 ```
 
-Central App job fanout:
+Central App job fanout (production runs this one lane; each added lane, such as
+`openai:gpt-5.5`, runs every review kind again):
 
 ```text
-REVIEWBOT_REVIEW_LANES=anthropic:claude-opus-4-8,openai:gpt-5.5
+REVIEWBOT_REVIEW_LANES=anthropic:claude-opus-5-5
 REVIEWBOT_MAX_JOBS_PER_DELIVERY=12
 ```
 

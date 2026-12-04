@@ -82,7 +82,7 @@ function checkStartingPolicy(text, findings) {
     "REVIEWBOT_WORKER_GITHUB_WORKFLOW=review-job.yml",
     "REVIEWBOT_WORKER_GITHUB_REF=main",
     "REVIEWBOT_MAX_JOBS_PER_DELIVERY=4",
-    "REVIEWBOT_REVIEW_LANES=anthropic:claude-opus-4-8",
+    "REVIEWBOT_REVIEW_LANES=anthropic:claude-opus-5-5",
     "REVIEWBOT_RUN_CONTROL_MODE=enforce",
     "REVIEWBOT_RUN_CONTROL_LEDGER_ENABLED=true",
     "REVIEWBOT_RUN_CONTROL_REPO_MAX_CONCURRENT=2",

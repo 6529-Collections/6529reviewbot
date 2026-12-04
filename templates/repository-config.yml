@@ -9,10 +9,9 @@ reviewKinds:
 commands:
   enabled: true
 
-# Repo config can select only from centrally allowed REVIEWBOT_REVIEW_LANES.
-lanes:
-  - provider: anthropic
-    model: claude-opus-4-8
+# No `lanes` key: the repository follows the central REVIEWBOT_REVIEW_LANES default,
+# so a model change is one central setting. A `lanes` key can select only from
+# centrally allowed lanes.
 
 limits:
   maxJobsPerDelivery: 8

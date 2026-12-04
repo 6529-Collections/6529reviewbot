@@ -93,7 +93,7 @@ async function checkMultiLaneCommandFanout() {
       deliveryId: "self-dogfood-multi-lane-command",
       repositoryConfigPath: configPath,
       env: {
-        REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-4-8,openai:gpt-5.5",
+        REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-5-5,openai:gpt-5.5",
         REVIEWBOT_MAX_JOBS_PER_DELIVERY: "4",
       },
     });
@@ -105,7 +105,7 @@ async function checkMultiLaneCommandFanout() {
     assert.equal(replayResult.body.queue.jobCount, 2);
     assert.deepEqual(
       replayResult.body.jobs.map((job) => `${job.provider}:${job.model}`),
-      ["anthropic:claude-opus-4-8", "openai:gpt-5.5"]
+      ["anthropic:claude-opus-5-5", "openai:gpt-5.5"]
     );
     assert.equal(new Set(replayResult.body.jobs.map((job) => job.id)).size, 2);
     assert.equal(new Set(replayResult.body.jobs.map((job) => job.runKey)).size, 2);
@@ -130,7 +130,7 @@ async function checkMaxFanoutGuard() {
       deliveryId: "self-dogfood-max-fanout",
       repositoryConfigPath: configPath,
       env: {
-        REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-4-8,openai:gpt-5.5",
+        REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-5-5,openai:gpt-5.5",
         REVIEWBOT_MAX_JOBS_PER_DELIVERY: "1",
       },
     });
@@ -163,7 +163,7 @@ function assertCommentReplay(commentReplay, commandCase) {
   );
   for (const job of commentReplay.body.jobs) {
     assert.equal(job.provider, "anthropic");
-    assert.equal(job.model, "claude-opus-4-8");
+    assert.equal(job.model, "claude-opus-5-5");
   }
 }
 
@@ -224,7 +224,7 @@ commands:
 
 lanes:
   - provider: anthropic
-    model: claude-opus-4-8
+    model: claude-opus-5-5
   - provider: openai
     model: gpt-5.5
 

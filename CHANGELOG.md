@@ -8,6 +8,16 @@ stabilized.
 
 ## Unreleased
 
+- Moved 6529bot's default model from `claude-opus-4-8` to `claude-opus-5-5` at
+  medium effort: the model catalog default, this repository's self-review lane,
+  the reusable workflow and the responsiveness visual review follow it, and
+  production's `REVIEWBOT_REVIEW_LANES` moves in 6529-infra. Models that think
+  by default now get `output_config.effort` from `REVIEW_THINKING_EFFORT`
+  (default `medium`, which is also Opus 5.5's API default). This repository's
+  config and the templates leave `lanes` out so they follow the central default,
+  and the dogfood target check accepts a config without `lanes`. The
+  responsiveness visual review gets the 16000-token floor for thinking models,
+  and its limit rises to 32000.
 - Added opt-in review lanes: `REVIEWBOT_OPT_IN_REVIEW_LANES` lists lanes a
   repository may name in its `lanes` key that no repository gets by default,
   so production can offer `anthropic:claude-opus-5-5` for code review without

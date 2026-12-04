@@ -51,8 +51,8 @@ Each job contains only routing and audit data:
   "requestor": "maintainer",
   "reviewKind": "security",
   "provider": "anthropic",
-  "model": "claude-opus-4-8",
-  "lane": "anthropic:claude-opus-4-8"
+  "model": "claude-opus-5-5",
+  "lane": "anthropic:claude-opus-5-5"
 }
 ```
 
@@ -68,10 +68,11 @@ multiple lanes.
 
 ## Lanes
 
-Lanes are configured centrally:
+Lanes are configured centrally. Production runs one lane; each added lane, such
+as `openai:gpt-5.5`, runs every review kind again:
 
 ```text
-REVIEWBOT_REVIEW_LANES=anthropic:claude-opus-4-8,openai:gpt-5.5
+REVIEWBOT_REVIEW_LANES=anthropic:claude-opus-5-5
 ```
 
 If `REVIEWBOT_REVIEW_LANES` is empty, the app creates one lane from:
@@ -84,8 +85,8 @@ REVIEW_MODEL
 REVIEW_DEFAULT_<PROVIDER>_MODEL
 ```
 
-The built-in Anthropic default is `claude-opus-4-8`, but the default is still
-configuration-driven through [Model Catalog](model-catalog.md) so the model can
+The built-in Anthropic default is `claude-opus-5-5`, run at medium effort
+(`REVIEW_THINKING_EFFORT`), but the default is still configuration-driven through [Model Catalog](model-catalog.md) so the model can
 be updated in one place.
 
 OpenRouter lanes should name an explicit model:

@@ -483,7 +483,7 @@ function freshPriceDocument() {
     prices: [
       {
         provider: "anthropic",
-        model: "claude-opus-4-8",
+        model: "claude-opus-5-5",
         inputUsdPerMillion: 1,
         cachedInputUsdPerMillion: 0.5,
         outputUsdPerMillion: 5,
@@ -510,7 +510,7 @@ function freshPriceDocument() {
 function contractEnv(overrides = {}) {
   return {
     GITHUB_WEBHOOK_SECRET: "weak-secret",
-    REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-4-8",
+    REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-5-5",
     REVIEWBOT_WORKER_ADAPTER: "noop",
     REVIEWBOT_WORKER_GITHUB_REPO: "6529-Collections/6529reviewbot",
     REVIEW_USAGE_ENABLED: "false",

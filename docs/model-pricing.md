@@ -38,7 +38,7 @@ timestamps:
   "prices": [
     {
       "provider": "anthropic",
-      "model": "claude-opus-4-8",
+      "model": "claude-opus-5-5",
       "inputUsdPerMillion": 0,
       "cachedInputUsdPerMillion": null,
       "outputUsdPerMillion": 0,

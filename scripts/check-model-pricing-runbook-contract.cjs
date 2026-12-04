@@ -75,7 +75,7 @@ function checkPriceFile(text, findings) {
     "`reviewbot.ai_model_prices`",
     "config/model-prices.example.json",
     "\"provider\": \"anthropic\"",
-    "\"model\": \"claude-opus-4-8\"",
+    "\"model\": \"claude-opus-5-5\"",
     "\"sourceUrl\": \"https://provider.example/pricing\"",
     "\"sourceCheckedAt\": \"2026-06-12T12:00:00.000Z\"",
     "Do not apply zeroes or placeholder prices.",

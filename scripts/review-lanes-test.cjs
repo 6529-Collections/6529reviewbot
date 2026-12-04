@@ -128,6 +128,102 @@ test("models that think by default get a larger output budget and more time", ()
   );
 });
 
+test("the central move from 4.8 to 5.5 never doubles a review", () => {
+  const after = { REVIEWBOT_REVIEW_LANES: "anthropic:claude-opus-5-5", REVIEWBOT_OPT_IN_REVIEW_LANES: "" };
+  // A repository with no lanes key follows the default.
+  assert.deepEqual(lanesOf(jobsFor("version: 1\n", ["general", "followup"], after)), [
+    "general anthropic:claude-opus-5-5",
+    "followup anthropic:claude-opus-5-5",
+  ]);
+  // A repository that still pins 4.8 falls back to the one default lane until its pin is removed.
+  const pinned = "version: 1\nlanes:\n  - provider: anthropic\n    model: claude-opus-4-8\n";
+  assert.deepEqual(lanesOf(jobsFor(pinned, ["general", "security"], after)), [
+    "general anthropic:claude-opus-5-5",
+    "security anthropic:claude-opus-5-5",
+  ]);
+  // A 4.8 pin beside the fixed GLM lane: the pin falls back, and GLM keeps its own lane.
+  const withGlm = "version: 1\nlanes:\n  - anthropic:claude-opus-4-8\n";
+  assert.deepEqual(lanesOf(jobsFor(withGlm, ["general", "glm-swarm"], after)), [
+    "general anthropic:claude-opus-5-5",
+    "glm-swarm openrouter:z-ai-glm-5.2",
+  ]);
+});
+
+test("Opus 5.5 runs at an explicit medium effort; Opus 4.8 requests are unchanged", () => {
+  const body = (model, thinkingEffort) =>
+    reviewBot.anthropicRequestBody(
+      { model, maxOutputTokens: 16000, temperature: 0, thinkingEffort },
+      { system: "s", user: "u" }
+    );
+  assert.deepEqual(body("claude-opus-5-5").output_config, { effort: "medium" });
+  assert.equal(body("claude-opus-5-5").temperature, undefined);
+  assert.deepEqual(body("claude-opus-5-5", "high").output_config, { effort: "high" });
+  assert.equal(body("claude-opus-4-8").output_config, undefined);
+  assert.throws(() => body("claude-opus-5-5", "extreme"), /REVIEW_THINKING_EFFORT must be one of/);
+  const settings = withEnv(
+    { GH_REPO: "6529-Collections/example", PR_NUMBER: "4", REVIEW_PROVIDER: "anthropic", REVIEW_MODEL: "claude-opus-5-5" },
+    () => reviewBot.readSettings({}, "general")
+  );
+  assert.equal(settings.thinkingEffort, "medium");
+  // Only a lane whose model thinks validates the effort, so a bad value cannot stop other lanes.
+  const withEffort = (model, provider = "anthropic") =>
+    withEnv(
+      { GH_REPO: "6529-Collections/example", PR_NUMBER: "4", REVIEW_PROVIDER: provider, REVIEW_MODEL: model, REVIEW_THINKING_EFFORT: "extreme" },
+      () => reviewBot.readSettings({}, "general")
+    );
+  assert.throws(() => withEffort("claude-opus-5-5"), /REVIEW_THINKING_EFFORT must be one of/);
+  assert.equal(withEffort("claude-opus-4-8").thinkingEffort, null);
+  assert.equal(withEffort("gpt-5.5", "openai").thinkingEffort, null);
+});
+
+test("the defaults outside the App move with the catalog", () => {
+  const { defaultModelForProvider } = require("../src/model-catalog.cjs");
+  assert.equal(defaultModelForProvider("anthropic", {}), "claude-opus-5-5");
+  const responsiveness = require("../src/responsiveness-review.cjs");
+  const visual = responsiveness.visualReviewSettingsFromEnv({}, {});
+  assert.equal(visual.model, "claude-opus-5-5");
+  assert.equal(visual.maxOutputTokens, 16000, "visual review gets room for thinking");
+  assert.equal(
+    responsiveness.visualReviewSettingsFromEnv({}, { REVIEWBOT_RESPONSIVENESS_AI_MODEL: "claude-opus-4-8" }).maxOutputTokens,
+    1800
+  );
+  assert.equal(
+    responsiveness.visualReviewSettingsFromEnv({}, { REVIEW_PROVIDER_TIMEOUT_MS: "120000" }).providerTimeoutMs,
+    360000,
+    "visual review gets the thinking timeout floor"
+  );
+  assert.equal(
+    responsiveness.visualReviewSettingsFromEnv({}, { REVIEWBOT_RESPONSIVENESS_AI_MODEL: "claude-opus-4-8", REVIEW_PROVIDER_TIMEOUT_MS: "120000" }).providerTimeoutMs,
+    120000
+  );
+  const { planSelfReview } = require("../bin/self-review-plan.cjs");
+  const selfReviewEnv = {
+    EVENT_NAME: "pull_request",
+    EVENT_ACTION: "opened",
+    PR_NUMBER: "4",
+    INITIAL_KINDS_JSON: '["general"]',
+    GITHUB_REPOSITORY: "6529-Collections/6529reviewbot",
+    SELF_INSTALLATION_ID: "1",
+    PR_HEAD_SHA: HEAD,
+    PR_BASE_SHA: HEAD,
+    PR_HEAD_REF: "feature",
+    PR_HEAD_REPO: "6529-Collections/6529reviewbot",
+  };
+  assert.deepEqual(lanesOf(planSelfReview(selfReviewEnv).jobs), ["general anthropic:claude-opus-5-5"], "self review uses the catalog default");
+  assert.deepEqual(
+    lanesOf(planSelfReview({ ...selfReviewEnv, REVIEW_DEFAULT_ANTHROPIC_MODEL: "claude-opus-4-8" }).jobs),
+    ["general anthropic:claude-opus-4-8"],
+    "self review resolves its lane from the env it is given"
+  );
+  for (const file of [".github/6529bot.yml", "templates/repository-config.yml", "templates/dogfood-repository-config.yml", "templates/dogfood-command-only-config.yml"]) {
+    const config = repositoryConfig.parseRepositoryConfigText(
+      require("fs").readFileSync(require("path").join(__dirname, "..", file), "utf8"),
+      file
+    );
+    assert.deepEqual(config.lanes, [], `${file} follows the central default`);
+  }
+});
+
 function withEnv(nextEnv, fn) {
   const oldEnv = process.env;
   process.env = { ...oldEnv, ...nextEnv };

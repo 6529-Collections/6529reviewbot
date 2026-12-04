@@ -73,7 +73,8 @@ dogfood traffic:
 - command-only mode has no automatic initial or follow-up reviews;
 - limited-initial mode includes general and security initial reviews plus
   follow-up review;
-- at least one explicit provider/model lane exists;
+- the config leaves `lanes` out and follows the central default lane, or names
+  exactly one lane;
 - `maxJobsPerDelivery` stays within the conservative mode cap;
 - public repos require trusted actors, draft PR mode is explicit, and trusted
   permission is write, maintain, or admin;

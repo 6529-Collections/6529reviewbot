@@ -71,7 +71,7 @@ Default model controls:
 
 ```text
 REVIEW_PROVIDER=anthropic
-REVIEW_DEFAULT_ANTHROPIC_MODEL=claude-opus-4-8
+REVIEW_DEFAULT_ANTHROPIC_MODEL=claude-opus-5-5
 ```
 
 Anthropic is the default provider for this project. The default model is stored
