@@ -8,6 +8,8 @@ stabilized.
 
 ## Unreleased
 
+- Approved 6529 Writer v0.9.1 for the `language` kind, pinned to commit
+  `002b388`, and moved the example configs to it.
 - Added the advisory `language` review kind. It grades the text files a pull
   request changes with the language judge of the 6529 Writer release that the
   repository pins under a new `language` key in `.github/6529bot.yml`, in the

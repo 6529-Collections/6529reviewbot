@@ -162,7 +162,7 @@ test("the example config in the docs parses", () => {
     fs.readFileSync(path.join(root, "templates/language-repository-config.yml"), "utf8"),
     "templates/language-repository-config.yml"
   );
-  assert.equal(template.language.writer, "v0.9.0");
+  assert.equal(template.language.writer, "v0.9.1");
 });
 
 test("comment commands can request the language kind", () => {
@@ -211,6 +211,11 @@ test("the bot's release record loads and answers calibration lookups", () => {
   const release = languageJudge.findWriterRelease(record, "v0.9.0");
   assert(release, "v0.9.0 must be approved");
   assert.equal(release.commit, WRITER_COMMIT);
+  assert.equal(
+    languageJudge.findWriterRelease(record, "v0.9.1").commit,
+    "002b388da5fdedd456a8c7e5cfcfc19305e1e752",
+    "v0.9.1 is approved at its tagged commit"
+  );
   assert.equal(languageJudge.findWriterRelease(record, "v9.9.9"), null);
 
   const withResults = languageJudge.normalizeLanguageJudgeRecord(
