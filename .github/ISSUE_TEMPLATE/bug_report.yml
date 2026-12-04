@@ -1,7 +1,7 @@
 name: Bug report
 description: Report a reproducible problem with 6529reviewbot.
 title: "[Bug]: "
-labels: ["bug"]
+labels: ["bug", "needs triage"]
 body:
   - type: markdown
     attributes:
@@ -44,3 +44,14 @@ body:
         - Other
     validations:
       required: true
+  - type: checkboxes
+    id: reporting-checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I have seen this bug happen myself. If an AI tool helped write this report, I checked every step and detail in it.
+          required: true
+        - label: I searched the open and closed issues and found no report of this bug.
+          required: true
+        - label: This report has no keys, tokens, seed phrases, private messages or other people's personal data.
+          required: true
