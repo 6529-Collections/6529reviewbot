@@ -64,7 +64,7 @@ reviewKinds:
   followup: [followup, language]
 
 language:
-  writer: v0.9.0
+  writer: v0.9.1
   voice: technical
   voices:
     "AGENTS.md": developer
@@ -111,7 +111,7 @@ code included.
 
 | Key | Value | Default |
 | --- | --- | --- |
-| `writer` | A 6529 Writer release tag, such as `v0.9.0`. It must be approved in `config/language-judge.json` for a pass to run. | required |
+| `writer` | A 6529 Writer release tag, such as `v0.9.1`. It must be approved in `config/language-judge.json` for a pass to run. | required |
 | `voice` | The voice of a selected file that no `voices` pattern matches. | required |
 | `voices` | Path pattern to voice. The first pattern that matches, in file order, wins. | none |
 | `include` | Path patterns of the files to grade. | `["**/*.md"]` |
@@ -130,7 +130,7 @@ The voices are the six that 6529 Writer defines:
 | `curatorial` | labels, object entries, essays and captions of the 6529 Network Museum |
 
 The voice pages of the pinned release set the rules for each voice:
-[the voice pages at v0.9.0](https://github.com/6529-Collections/6529-writer/tree/v0.9.0/guide/voices).
+[the voice pages at v0.9.1](https://github.com/6529-Collections/6529-writer/tree/v0.9.1/guide/voices).
 
 Path patterns follow 6529 Writer's config rules: `*` matches within one
 folder, `**` across folders, `?` one character, and a pattern that ends in `/`
@@ -191,7 +191,7 @@ repository or 6529 Writer, for these reasons:
 Run the calibration helper with the provider key in the environment:
 
 ```bash
-npm run language:calibration -- --writer v0.9.0 --provider anthropic --model claude-opus-5-5 --voice all --write --answers-dir tmp/language-calibration
+npm run language:calibration -- --writer v0.9.1 --provider anthropic --model claude-opus-5-5 --voice all --write --answers-dir tmp/language-calibration
 ```
 
 For each voice the helper builds `6529-writer judge calibration --voice VOICE`

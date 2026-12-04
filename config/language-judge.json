@@ -9,6 +9,13 @@
       "approvedOn": "2026-12-04",
       "notes": "Rubric 1.0, 149 calibration passages in six voices.",
       "calibration": []
+    },
+    {
+      "tag": "v0.9.1",
+      "commit": "002b388da5fdedd456a8c7e5cfcfc19305e1e752",
+      "approvedOn": "2026-12-04",
+      "notes": "Same grading prompt, rubric scale, voice pages and 149 calibration passages as v0.9.0; two lines of the core guide changed wording, and judge score skips code-fence lines.",
+      "calibration": []
     }
   ]
 }
