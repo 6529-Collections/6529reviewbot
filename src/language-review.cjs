@@ -15,6 +15,7 @@ const os = require("os");
 const path = require("path");
 const { redactSensitiveText, safeErrorLine } = require("./diagnostics.cjs");
 const reviewBot = require("./review-bot.cjs");
+const { LANGUAGE_REVIEW_LANE } = require("./review-job.cjs");
 const {
   LANGUAGE_PASS_MARK,
   LANGUAGE_REVIEW_KIND,
@@ -39,7 +40,8 @@ const DEFAULTS = {
   maxFiles: 40,
   maxFileChars: 60000,
   maxCalls: 4,
-  maxOutputTokens: 8000,
+  // The lane's model always thinks, and its thinking counts against max_tokens.
+  maxOutputTokens: 16000,
   providerTimeoutMs: 240000,
   writerTimeoutMs: 120000,
 };
@@ -349,11 +351,18 @@ async function runLanguageReview(options = {}) {
   return { comment, batches, outcome };
 }
 
+// The kind runs on its fixed lane only: the provider and model a dispatch names are ignored, the
+// way the GLM swarm runner ignores them, so a grade always comes from the calibrated model.
 function readSettings(args = {}, env = process.env) {
-  const base = reviewBot.readSettings(args, KIND);
+  const base = reviewBot.readSettings(
+    { ...args, provider: LANGUAGE_REVIEW_LANE.provider, model: LANGUAGE_REVIEW_LANE.model },
+    KIND
+  );
   return {
     ...base,
     kind: KIND,
+    provider: LANGUAGE_REVIEW_LANE.provider,
+    model: LANGUAGE_REVIEW_LANE.model,
     maxOutputTokens: boundedPositiveInt(
       env.REVIEW_LANGUAGE_MAX_OUTPUT_TOKENS,
       DEFAULTS.maxOutputTokens,

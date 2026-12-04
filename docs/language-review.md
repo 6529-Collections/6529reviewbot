@@ -29,8 +29,9 @@ checker in its own CI; this kind does not gate anything.
    The comment lists every skipped file except deleted and empty ones.
 5. Fetches 6529 Writer at the approved commit and runs
    `6529-writer judge prompt --voice VOICE FILES...` once for each voice.
-6. Sends each prompt to the lane's model: one call per voice, or more when a
-   voice's prompt is over the input limit and the bot splits its files.
+6. Sends each prompt to the language lane's model, `claude-opus-5-5`: one
+   call per voice, or more when a voice's prompt is over the input limit and
+   the bot splits its files.
 7. Posts one comment with the verdict, the grade, a table of voices, a warning
    for each voice the model is not calibrated in, and the judge's answer for
    each voice.
@@ -138,6 +139,29 @@ names a folder at any depth. Patterns are relative to the repository root and
 use `/`. In YAML, quote a pattern that starts with `*`, because a bare `*`
 starts an alias: write `include: ["**/*.md"]`.
 
+## Language Lane
+
+The kind runs on one fixed lane, `anthropic:claude-opus-5-5`
+(`LANGUAGE_REVIEW_LANE` in `src/review-job.cjs`), the way the GLM swarm review
+runs on its own. Central `REVIEWBOT_REVIEW_LANES` and a repository's `lanes`
+key do not change it, and the worker ignores a provider or model that a
+dispatch names for this kind. Every grade therefore comes from the model the
+calibration record covers.
+
+The lane exists because the central lane's model, Claude Opus 4.8, was not
+calibrated in any voice at 6529 Writer v0.10.0. In the technical and curatorial
+voices it graded a passage with an untrue statement 8, where the rubric caps it
+at 1.
+
+Claude Opus 5.5 always thinks, and its thinking counts against `max_tokens`,
+so `REVIEW_LANGUAGE_MAX_OUTPUT_TOKENS` defaults to 16000. It rejects
+`temperature`, so the bot leaves it out, as it does for Claude Opus 4.7 and 4.8.
+It runs at the API's default effort.
+
+To move the kind to another model, change `LANGUAGE_REVIEW_LANE`, add the model
+to `config/model-catalog.json` and its price to the usage ledger, deploy the App
+image, and calibrate the new model before relying on its grades.
+
 ## Calibration Record
 
 A model must be checked in a voice before its grades in that voice can be
@@ -191,11 +215,13 @@ repository or 6529 Writer, for these reasons:
 Run the calibration helper with the provider key in the environment:
 
 ```bash
-npm run language:calibration -- --writer v0.10.0 --provider anthropic --model claude-opus-5-5 --voice all --write --answers-dir tmp/language-calibration
+npm run language:calibration -- --writer v0.10.0 --voice all --write --answers-dir tmp/language-calibration
 ```
 
-For each voice the helper builds `6529-writer judge calibration --voice VOICE`
-from the approved commit. It sends that prompt to the model with the review
+The helper calibrates the language lane's model unless `--provider` and
+`--model` name another one. For each voice it builds
+`6529-writer judge calibration --voice VOICE` from the approved commit. It
+sends that prompt to the model with the review
 job's system prompt and its `REVIEW_LANGUAGE_*`, `REVIEW_TEMPERATURE` and
 `REVIEW_REASONING_EFFORT` settings. It keeps the `{"id": ..., "grade": N}`
 lines of the answer and runs `6529-writer judge score` on them. Status 0
@@ -287,7 +313,7 @@ The review job reads these variables. Each has a default and a hard limit.
 | `REVIEW_LANGUAGE_MAX_FILES` | `40` | `200` | Files graded in one pass; the rest are listed as not graded. |
 | `REVIEW_LANGUAGE_MAX_FILE_CHARS` | `60000` | `200000` | Characters in one graded file. |
 | `REVIEW_LANGUAGE_MAX_CALLS` | `4` | `12` | Model calls in one pass. |
-| `REVIEW_LANGUAGE_MAX_OUTPUT_TOKENS` | `8000` | `32000` | Output tokens of one call. |
+| `REVIEW_LANGUAGE_MAX_OUTPUT_TOKENS` | `16000` | `32000` | Output tokens of one call, thinking included. |
 | `REVIEW_LANGUAGE_PROVIDER_TIMEOUT_MS` | `240000` | `600000` | Timeout of one call. |
 | `REVIEW_LANGUAGE_UNCALIBRATED` | `warn` | `warn` or `skip` | Skip uncalibrated voices for every repository. |
 | `REVIEW_LANGUAGE_PYTHON` | `python3` | | Python 3.10 or later that runs 6529 Writer. |
@@ -327,7 +353,7 @@ The `review-job.yml` worker runs on `ubuntu-latest`, whose Python 3 runs
    `git ls-remote https://github.com/6529-Collections/6529-writer.git refs/tags/<tag>^{}`.
 2. Add an entry to `releases` in `config/language-judge.json` with `tag`,
    `commit` and `approvedOn`.
-3. Run the calibration helper for the lane models and the voices in use.
+3. Run the calibration helper for the language lane's model in every voice.
 4. Open a pull request. After it merges, repositories can pin the new tag.
 
 ## Rollout Order

@@ -18,6 +18,8 @@ A single GitHub event can request more than one unit of work:
 - the advisory `glm-swarm` kind always runs through its fixed
   `openrouter:z-ai/glm-5.2` lane and then fans out internally into bounded
   GLM reviewer threads before posting one synthesized comment.
+- the advisory `language` kind always runs through its fixed
+  `anthropic:claude-opus-5-5` lane, the model its calibration record covers.
 
 `src/review-job.cjs` expands that event into concrete jobs. Each job has one
 review kind and one lane. Model-backed review kinds use provider/model lanes.
@@ -27,6 +29,8 @@ GitHub Actions compute is visible to budget and run-control dimensions.
 6529Stream-specific contract prompt.
 `glm-swarm` uses a fixed `openrouter:z-ai/glm-5.2` lane so it can be enabled
 without changing existing Opus-backed lanes.
+`language` uses a fixed `anthropic:claude-opus-5-5` lane, so its grades come
+from the model `config/language-judge.json` holds calibration results for.
 
 ## Job Shape
 
@@ -94,6 +98,12 @@ The `glm-swarm` review kind is the exception to ordinary lane fanout: it is
 always pinned to `openrouter:z-ai/glm-5.2`. Repository lane config cannot turn
 that review kind into an Anthropic or OpenAI job, and central Opus lanes remain
 unchanged.
+
+The `language` review kind is pinned the same way, to
+`anthropic:claude-opus-5-5` (`LANGUAGE_REVIEW_LANE` in `src/review-job.cjs`).
+Central `REVIEWBOT_REVIEW_LANES` and repository `lanes` do not change it, and
+the worker ignores a dispatched provider or model for it. Changing that model
+is a code change, an App image deploy and a new calibration run.
 
 Repository config may specify `lanes`, but those lanes are intersected with
 central `REVIEWBOT_REVIEW_LANES`. A target repo can opt into fewer allowed
