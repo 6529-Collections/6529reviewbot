@@ -875,6 +875,13 @@ test("calibration answers are scored and recorded", async () => {
     checkedOn: "2026-12-04",
   });
   assert.equal(noControl.result, "calibrated");
+  const asciiRecord = languageCalibration.recordJson({ notes: "grade 3 — hash" });
+  assert(/^[\x00-\x7f]*$/.test(asciiRecord), "the record file stays ASCII");
+  assert.equal(JSON.parse(asciiRecord).notes, "grade 3 — hash", "and reads back unchanged");
+  assert(
+    /^[\x00-\x7f]*$/.test(fs.readFileSync(path.join(root, "config/language-judge.json"), "utf8")),
+    "config/language-judge.json is ASCII"
+  );
   assert.match(noControl.score, /^developer 18 passages: mean distance 0\.00/);
   assert.match(noControl.notes, /no truth control in this voice/);
   assert.match(

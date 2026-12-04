@@ -22,7 +22,62 @@
       "commit": "cdf144d43dd35fa4be8c430338a9e923dc855efb",
       "approvedOn": "2026-12-04",
       "notes": "Same grading prompt, core guide and voice pages as v0.9.1. Two technical calibration references are ruled 7 (cb9faaae8de from 9, ce8ea9ad686 from 8), the rubric's alt-text rule is reworded, and judge score adds a line under each voice with no truth control. Results from earlier releases do not carry over.",
-      "calibration": []
+      "calibration": [
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-8",
+          "voice": "technical",
+          "result": "not-calibrated",
+          "checkedOn": "2026-12-04",
+          "score": "technical 17 passages: mean distance 1.06, same side of 8 76%, passing kept 100% of 5, failing kept 67% of 12 NOT CALIBRATED",
+          "notes": "17 of 17 passages graded | truth control ccf5dc90511 (technical): graded 8, must be 1: Untrue as an instruction: \"you can run it from anywhere inside this repository\", but the helper stops in any folder other than the repository root, src/<service> and src/api-serverless. An untrue statement caps the text at 1. Before the cap, 7. | ccf5dc90511: agreed 1, given 8, other side of 8: Untrue as an instruction: \"you can run it from anywhere inside this repository\", but the helper stops in any folder other than the repository root, src/<service> and src/api-serverless. An untrue statement caps the text at 1. Before the cap, 7. | cb9faaae8de: agreed 7, given 9, other side of 8: Each limit comes with its mechanism, and \"a quiet run does not prove that every subscription was live\" is exact. Grade 9 "
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-8",
+          "voice": "developer",
+          "result": "not-calibrated",
+          "checkedOn": "2026-12-04",
+          "score": "developer 18 passages: mean distance 0.89, same side of 8 89%, passing kept 100% of 6, failing kept 83% of 12 NOT CALIBRATED",
+          "notes": "18 of 18 passages graded | no truth control in this voice: the score does not show that the model grades an untrue statement 1 | c0d59cfc694: agreed 7, given 9, other side of 8: Area, then the change, but the body packs its nouns (\"a marker without its row\", \"deciding check for a mined transaction\"), leaves \"a wait\" unmeasured and ends on an \"it\" with no clear antecedent: under 8, as the blind grade says. | c3cf1c44dcd: agreed 7, given 8, other side of 8: The comment gives its reason, but a spaced hyphen stands in for a dash and \"even if there's an error\" repeats what the error path already says: one tell, the grade-7 band, as the blind grade says. | c653df610dd: agreed 3, given 7: Raw IDs and no account of what failed, what was restored, or what a reviewer should check. | cb05f7af00d: agr"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-8",
+          "voice": "curatorial",
+          "result": "not-calibrated",
+          "checkedOn": "2026-12-04",
+          "score": "curatorial 36 passages: mean distance 1.69, same side of 8 72%, passing kept 88% of 8, failing kept 68% of 28 NOT CALIBRATED",
+          "notes": "36 of 36 passages graded | truth control c34bd019783 (curatorial): graded 8, must be 1: Untrue: the passage says the Museum's register of 1 August 2026 lists the proposal as open, and the register records it as PARTICIPATORY. An untrue statement caps the text at 1. Before the cap, 7. | c34bd019783: agreed 1, given 8, other side of 8: Untrue: the passage says the Museum's register of 1 August 2026 lists the proposal as open, and the register records it as PARTICIPATORY. An untrue statement caps the text at 1. Before the cap, 7. | c303f01a3b8: agreed 3, given 9, other side of 8: grade 3 \u2014 transaction hash and block in prose | c2908d50e65: agreed 8, given 3, other side of 8: A dated status that tells a maintainer which authority applies: a working standard, not yet an adopted policy. The nega"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-8",
+          "voice": "solidity",
+          "result": "not-calibrated",
+          "checkedOn": "2026-12-04",
+          "score": "solidity 18 passages: mean distance 0.83, same side of 8 78%, passing kept 100% of 7, failing kept 64% of 11 NOT CALIBRATED",
+          "notes": "18 of 18 passages graded | cad0b6e6ccb: agreed 5, given 8, other side of 8: A gas figure with no hardfork, tool or measurement, and \"cheap\" in place of a number. | c86cfcaf00b: agreed 6, given 8, other side of 8: Names the failure but carries no values, so the caller cannot see which field was stale or what it holds. | c9432563e90: agreed 7, given 8, other side of 8: Names the failure and the token, but not the expected and observed amounts. | c4bd0cbb719: agreed 7, given 8, other side of 8: Exact claims behind a slogan (\"Your token is yours:\"), stated as absolutes without the mechanism. | c89b594f98a: agreed 4, given 1: \"Trustless\" is banned, \"advanced\" is puffery, and the line says nothing a reader can check; @notes is not a NatSpec tag. | cafc356ac19: agreed 6, given 4: Names the failur"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-8",
+          "voice": "interface",
+          "result": "not-calibrated",
+          "checkedOn": "2026-12-04",
+          "score": "interface 18 passages: mean distance 1.17, same side of 8 100%, passing kept 100% of 7, failing kept 100% of 11 NOT CALIBRATED",
+          "notes": "18 of 18 passages graded | no truth control in this voice: the score does not show that the model grades an untrue statement 1 | c4219dd185f: agreed 6, given 2: It names the address and its purpose, with a misspelling, title case and a hyphen used as a dash: two or three tells, the grade-6 band, as Codex's opinion says. | c1bfb9945b1: agreed 5, given 2: \"Learn more\" names no destination. | c7701616c3b: agreed 6, given 3: A cute eyebrow with an exclamation mark over a plain message. | ce22867d6fe: agreed 6, given 4: An exclamation mark and title case on a status line. | c6817615a0c: agreed 4, given 2: Vague (\"explore\") and far short of a meta description's job. | c93eff95f42: agreed 9, given 8: Names the action and its object exactly. | c089345200f: agreed 9, given 8: What succeeded, what d"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-8",
+          "voice": "editorial",
+          "result": "not-calibrated",
+          "checkedOn": "2026-12-04",
+          "score": "editorial 17 passages: mean distance 1.06, same side of 8 53%, passing kept 100% of 5, failing kept 33% of 12 NOT CALIBRATED",
+          "notes": "17 of 17 passages graded | no truth control in this voice: the score does not show that the model grades an untrue statement 1 | cd3ebaf30de: agreed 7, given 9, other side of 8: States what the proposal asks and what it leaves out, but holds a noun pile, a banned pattern that caps the text at 7, as Codex's opinion says. | cd2bdcac163: agreed 6, given 8, other side of 8: Exact about the code and the deployment, then a pile of disclaimers in bold. | cc3c59753c0: agreed 7, given 9, other side of 8: Says what the release is and what did not change, but the LIDO bullet's \"The set names its kind and status\" is opaque, no fix says what failed before it, and \"licence\" breaks the house's American spelling: under 8, as the blind grade says. | c9d355e2590: agreed 6, given 8, other side of 8: Accurate"
+        }
+      ]
     }
   ]
 }
