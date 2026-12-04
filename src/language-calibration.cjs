@@ -279,7 +279,16 @@ function writeCalibrationEntries(recordPath, rawRecord, tag, entries) {
     }
   }
   normalizeLanguageJudgeRecord(next);
-  fs.writeFileSync(recordPath, `${JSON.stringify(next, null, 2)}\n`, "utf8");
+  fs.writeFileSync(recordPath, recordJson(next), "utf8");
+}
+
+// The record stays ASCII, as the repository's files do: a note quoted from `judge score` may hold
+// a character such as an em dash, which is written as a JSON \u escape and reads back unchanged.
+function recordJson(value) {
+  return `${JSON.stringify(value, null, 2).replace(
+    /[\u007f-￿]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`
+  )}\n`;
 }
 
 function parseVoices(value) {
@@ -357,6 +366,7 @@ module.exports = {
   extractCalibrationGrades,
   main,
   parseVoices,
+  recordJson,
   runLanguageCalibration,
   writeCalibrationEntries,
 };
