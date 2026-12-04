@@ -52,6 +52,7 @@ privacy-evidence -> bin/privacy-evidence-review.cjs
 signer-ux -> bin/signer-ux-review.cjs
 glm-swarm -> bin/glm-swarm-review.cjs
 responsiveness -> bin/responsiveness-review.cjs
+language -> bin/language-review.cjs
 ```
 
 Workers must provide a safe `REVIEW_WORKSPACE` containing the target checkout.

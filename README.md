@@ -11,7 +11,7 @@ requests.
 ## What It Does
 
 - Reviews pull requests with Anthropic, OpenAI, or OpenRouter models.
-- Supports sixteen review modes:
+- Supports seventeen review modes:
   - general PR review
   - follow-up commit review
   - WCAG 2.2 AA accessibility analysis
@@ -28,6 +28,8 @@ requests.
   - Safe App signer UX analysis
   - advisory GLM 5.2 swarm synthesis through OpenRouter
   - deterministic responsiveness review
+  - advisory language review with 6529 Writer's language judge, in the voice
+    each repository configures
 - Posts one top-level PR comment per review run.
 - Uses hidden metadata so follow-up reviews can find prior bot reviews without
   depending on visible comment text.
@@ -118,6 +120,8 @@ The full canonical documentation index is [docs/README.md](docs/README.md).
 - [AWS IAM Templates](infra/aws/README.md): OIDC and Data API policy examples.
 - [Repository Config](docs/repository-config.md): target repo policy file.
 - [Comment Commands](docs/comment-commands.md): PR comment trigger contract.
+- [Language Review](docs/language-review.md): advisory 6529 Writer language
+  judge grades, voices, and the calibration record.
 - [Review Jobs](docs/review-jobs.md): fanout and provider/model lanes.
 - [Review Comment Format](docs/review-comment-format.md): visible comment,
   hidden metadata, and budget-skip format.

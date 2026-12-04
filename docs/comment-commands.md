@@ -29,8 +29,8 @@ Runs the initial-review set: `general`, `wcag`, `i18n`, and `security`.
 `followup` is intentionally not included in `all`; it is for commit follow-up
 work. Specialized kinds such as `deploy-actions`, `auth-api`, `db-lambda`,
 `media-external`, `stream-contracts`, `safe-write`, `release-deploy`,
-`privacy-evidence`, `signer-ux`, `responsiveness`, and `glm-swarm` are also
-intentionally not included in `all`; repos opt them into automatic initial reviews with
+`privacy-evidence`, `signer-ux`, `responsiveness`, `glm-swarm`, and `language`
+are also intentionally not included in `all`; repos opt them into automatic initial reviews with
 repository config, or maintainers can request them explicitly.
 
 ```text
@@ -45,6 +45,7 @@ repository config, or maintainers can request them explicitly.
 /6529bot review release-deploy
 /6529bot review privacy-evidence
 /6529bot review signer-ux
+/6529bot review language
 ```
 
 Runs the listed review kinds. Unknown words are ignored. If no known review
@@ -67,6 +68,7 @@ kind is listed, the command falls back to `general`.
 /6529bot signer-ux
 /6529bot glm-swarm
 /6529bot responsiveness
+/6529bot language
 ```
 
 Runs exactly one review kind.
@@ -99,6 +101,7 @@ privacy-evidence  privacy, redaction, support, and evidence handling risks
 signer-ux  signer decision clarity and transaction-meaning UX risks
 glm-swarm  advisory OpenRouter GLM 5.2 swarm synthesis for Codex feedback
 responsiveness  deterministic changed-route viewport and app-shell checks
+language  advisory 6529 Writer language judge grades in the configured voices
 ```
 
 See [review-workflows.md](review-workflows.md) for the review-mode prompts and

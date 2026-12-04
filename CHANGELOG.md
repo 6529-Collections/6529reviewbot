@@ -8,6 +8,16 @@ stabilized.
 
 ## Unreleased
 
+- Added the advisory `language` review kind. It grades the text files a pull
+  request changes with the language judge of the 6529 Writer release that the
+  repository pins under a new `language` key in `.github/6529bot.yml`, in the
+  voice its path patterns set for each file, and posts the judge's answer as
+  one comment. It sets no commit status. `config/language-judge.json` pins each
+  approved 6529 Writer release to its commit and records each model's
+  calibration result per voice; `npm run language:calibration` produces a
+  result with `6529-writer judge score`. Voices the model is not calibrated in
+  are graded with a warning unless the repository or operator sets `skip`.
+  `reviewKinds.followup` may now list `language` to grade again after a push.
 - Split the responsiveness benchmark into two fresh dev-server sessions by
   default (`--dev-server-sessions`). One `next dev` process compiling every
   route peaked at 13-14 GB on 16 GB runners and got hosts shut down; two

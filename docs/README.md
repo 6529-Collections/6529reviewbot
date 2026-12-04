@@ -31,6 +31,8 @@ be linked here before they are considered release-ready.
 - [Repository Config](repository-config.md): target repository policy file.
 - [Comment Commands](comment-commands.md): maintainer trigger contract.
 - [Review Workflows](review-workflows.md): review kinds and prompt intent.
+- [Language Review](language-review.md): advisory 6529 Writer language judge
+  grades, voice config, and the calibration record.
 - [Review Jobs](review-jobs.md): job fanout, lanes, and worker inputs.
 - [Responsiveness Runner](responsiveness-runner.md): manual frontend visual
   responsiveness benchmark lane.

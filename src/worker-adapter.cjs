@@ -32,6 +32,7 @@ const REVIEW_KIND_BINS = {
   "signer-ux": "signer-ux-review.cjs",
   "glm-swarm": "glm-swarm-review.cjs",
   responsiveness: "responsiveness-review.cjs",
+  language: "language-review.cjs",
 };
 const REVIEW_KIND_WORKFLOWS = {
   responsiveness: "responsiveness-review.yml",

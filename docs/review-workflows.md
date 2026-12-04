@@ -1,6 +1,6 @@
 # Review Workflows
 
-The bot supports sixteen review modes.
+The bot supports seventeen review modes.
 
 In the central GitHub App, a trigger becomes one or more review jobs. Each job
 has one review mode and one lane. Model-backed jobs use provider/model lanes;
@@ -33,8 +33,8 @@ the bot exactly like App-dispatched reviews:
 Draft pull requests are skipped until they are marked ready for review.
 Frontend and repo-specific kinds (`wcag`, `i18n`, `responsiveness`,
 `media-external`, `stream-contracts`, `safe-write`, `release-deploy`,
-`privacy-evidence`, `signer-ux`) stay out of the automatic set but remain
-available through comment commands. `scripts/check-review-workflow-kinds.cjs`
+`privacy-evidence`, `signer-ux`, `language`) stay out of the automatic set but
+remain available through comment commands. `scripts/check-review-workflow-kinds.cjs`
 enforces that the planned kinds stay valid.
 
 ## General PR Review
@@ -404,6 +404,30 @@ Focus:
 - horizontal overflow, visible framework error overlays, navigation failures,
   and fatal console errors;
 - deterministic runner findings only.
+
+## Language Review
+
+Entrypoint:
+
+```bash
+node bin/language-review.cjs
+```
+
+The language kind grades the public text a PR changes with the language judge
+of the 6529 Writer release the repository pins in its `language` config key,
+in the voice the config sets for each file. 6529 Writer builds the grading
+prompt from the approved commit in `config/language-judge.json`; the bot sends
+it to the lane's model, one call per voice, and posts the answer.
+
+Focus:
+
+- grades from 1 to 10 against 6529 Writer's rubric, with a pass mark of 8;
+- an exact replacement for each passage graded below 8;
+- a warning for each voice the lane's model is not calibrated in;
+- advisory only: no commit status and no check run.
+
+The kind is opt-in through repository config and is not in
+`/6529bot review all`. See [language-review.md](language-review.md).
 
 ## Comment Format
 

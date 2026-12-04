@@ -10,6 +10,10 @@ const {
 const { BUDGET_SCOPES } = require("./budget-admission.cjs");
 const { redactSensitiveText, safeErrorLine } = require("./diagnostics.cjs");
 const { parseReviewLanes } = require("./review-job.cjs");
+const {
+  LANGUAGE_REVIEW_KIND,
+  normalizeLanguageConfig,
+} = require("./language-judge.cjs");
 
 const CONFIG_VERSION = 1;
 const DEFAULT_CONFIG_PATHS = [
@@ -22,8 +26,10 @@ const DEFAULT_CONFIG_PATHS = [
 ];
 const DEFAULT_MAX_CONFIG_BYTES = 64 * 1024;
 const DEFAULT_FOLLOWUP_REVIEW_KINDS = ["followup"];
+// The initial kinds of a config file that sets no `reviewKinds.initial`. The language kind needs
+// its own `language` key, so it runs only where a repository lists it.
 const CONFIGURABLE_INITIAL_REVIEW_KINDS = REVIEW_KINDS.filter(
-  (kind) => kind !== "followup"
+  (kind) => kind !== "followup" && kind !== LANGUAGE_REVIEW_KIND
 );
 const TOP_LEVEL_KEYS = new Set([
   "version",
@@ -34,6 +40,7 @@ const TOP_LEVEL_KEYS = new Set([
   "limits",
   "admission",
   "budget",
+  "language",
 ]);
 
 function repositoryConfigPolicyFromEnv(env = process.env) {
@@ -211,6 +218,15 @@ function normalizeRepositoryConfig(raw) {
   }
 
   const reviewKinds = normalizeReviewKindsConfig(raw.reviewKinds || {});
+  const language = normalizeLanguageConfig(raw.language, "language");
+  const automaticLanguage = [...reviewKinds.initial, ...reviewKinds.followup].includes(
+    LANGUAGE_REVIEW_KIND
+  );
+  if (automaticLanguage && !language) {
+    throw new Error(
+      "reviewKinds.initial or reviewKinds.followup lists 'language', so the language key is required."
+    );
+  }
   return {
     version,
     enabled: optionalBoolean(raw.enabled, true, "enabled"),
@@ -220,6 +236,7 @@ function normalizeRepositoryConfig(raw) {
     limits: normalizeLimitsConfig(raw.limits || {}),
     admission: normalizeAdmissionConfig(raw.admission || {}),
     budget: normalizeBudgetConfig(raw.budget || {}),
+    language,
   };
 }
 
@@ -239,6 +256,7 @@ function defaultRepositoryConfig() {
     limits: {},
     admission: {},
     budget: {},
+    language: null,
   };
 }
 

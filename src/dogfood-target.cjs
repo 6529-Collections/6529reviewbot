@@ -9,6 +9,8 @@ const { parseRepositoryConfigText } = require("./repository-config.cjs");
 const DEFAULT_COMMAND_ONLY_CONFIG = "templates/dogfood-command-only-config.yml";
 const DEFAULT_LIMITED_INITIAL_CONFIG = "templates/dogfood-repository-config.yml";
 const DOGFOOD_TARGET_MODES = ["auto", "command-only", "limited-initial"];
+// The kinds a dogfood target is expected to allow. The opt-in `language` kind is left out: it
+// needs its own `language` key, so a target that does not grade language need not allow it.
 const ALL_REVIEW_KINDS = [
   "general",
   "followup",
