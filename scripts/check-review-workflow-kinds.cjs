@@ -21,6 +21,14 @@ const dispatchWorkflowPaths = [
 ];
 const reusableWorkflowPath = ".github/workflows/review.yml";
 const selfReviewWorkflowPath = ".github/workflows/self-review.yml";
+const THINKING_EFFORT_ENV = "REVIEW_THINKING_EFFORT: ${{ vars.REVIEW_THINKING_EFFORT || 'medium' }}";
+const thinkingEffortWorkflowPaths = [
+  ".github/workflows/review-job.yml",
+  "templates/review-job-workflow.yml",
+  ".github/workflows/review.yml",
+  ".github/workflows/self-review.yml",
+  ".github/workflows/responsiveness-review.yml",
+];
 const SYNCHRONIZE_REVIEW_KINDS = ["followup"];
 const SPECIAL_WORKFLOW_REVIEW_KINDS = ["responsiveness"];
 
@@ -58,6 +66,14 @@ function checkReviewWorkflowKinds(options = {}) {
       fs.readFileSync(path.join(root, ".github/workflows/responsiveness-review.yml"), "utf8"),
     findings
   );
+  // Every workflow that runs a provider review forwards the thinking effort, so the operator
+  // variable reaches the workers.
+  for (const workflowPath of thinkingEffortWorkflowPaths) {
+    const workflowText = fs.readFileSync(path.join(root, workflowPath), "utf8");
+    if (!workflowText.includes(THINKING_EFFORT_ENV)) {
+      findings.push(`${workflowPath} must forward '${THINKING_EFFORT_ENV}'.`);
+    }
+  }
 
   checkReusableWorkflowFallback(
     reusableText,

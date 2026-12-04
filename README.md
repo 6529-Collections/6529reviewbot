@@ -650,10 +650,11 @@ REVIEW_DEFAULT_OPENAI_MODEL=gpt-5.5
 REVIEW_DEFAULT_OPENROUTER_MODEL=
 ```
 
-Central App job fanout:
+Central App job fanout (production runs this one lane; each added lane, such as
+`openai:gpt-5.5`, runs every review kind again):
 
 ```text
-REVIEWBOT_REVIEW_LANES=anthropic:claude-opus-5-5,openai:gpt-5.5
+REVIEWBOT_REVIEW_LANES=anthropic:claude-opus-5-5
 REVIEWBOT_MAX_JOBS_PER_DELIVERY=12
 ```
 

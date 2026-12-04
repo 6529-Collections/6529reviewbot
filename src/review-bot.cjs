@@ -569,7 +569,8 @@ function readSettings(args, kind) {
     postFailureComment: parseBool(args.postFailureComment || env("REVIEW_POST_FAILURE_COMMENT", "true")),
     trustedMarkerAuthors: csvEnv("REVIEW_TRUSTED_MARKER_AUTHORS", DEFAULT_TRUSTED_MARKER_AUTHORS),
     reasoningEffort: env("REVIEW_REASONING_EFFORT", "low"),
-    thinkingEffort: enumEnv("REVIEW_THINKING_EFFORT", DEFAULT_THINKING_EFFORT, THINKING_EFFORTS),
+    // Only a model that thinks by default sends an effort, so only its lane validates the value.
+    thinkingEffort: thinking ? enumEnv("REVIEW_THINKING_EFFORT", DEFAULT_THINKING_EFFORT, THINKING_EFFORTS) : null,
     verbosity: env("REVIEW_VERBOSITY", "low"),
     openaiReasoningMode: enumEnv("REVIEW_OPENAI_REASONING", "auto", ["auto", "always", "never"]),
     openaiVerbosityMode: enumEnv("REVIEW_OPENAI_VERBOSITY", "auto", ["auto", "always", "never"]),

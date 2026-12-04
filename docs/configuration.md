@@ -726,8 +726,11 @@ For the same models the engine sets the effort explicitly, as
 `output_config.effort`, from `REVIEW_THINKING_EFFORT` (`low`, `medium`, `high`,
 `xhigh` or `max`; default `medium`). `medium` is also Opus 5.5's API default,
 so the language lane's calibration, which ran at the API default, still applies.
-The responsiveness visual review gets the same output floor when its model
-thinks by default.
+Only those models validate the value, so a bad value cannot stop an OpenAI or
+OpenRouter lane. The review, review-job, self-review and responsiveness
+workflows forward it from the `REVIEW_THINKING_EFFORT` repository variable.
+The responsiveness visual review gets the same output and timeout floors when
+its model thinks by default.
 
 `REVIEW_DRAFT_PR_MODE` controls the worker's final source check for draft PRs.
 The central `review-job.yml` sets it to `allow` because webhook admission has

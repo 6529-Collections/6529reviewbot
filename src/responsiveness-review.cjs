@@ -252,14 +252,24 @@ function visualReviewSettingsFromEnv(args = {}, env = process.env) {
           )
         )
       : configuredMaxOutputTokens,
-    providerTimeoutMs: boundedPositiveInt(
-      args.visualProviderTimeoutMs ||
-        env.REVIEWBOT_RESPONSIVENESS_AI_PROVIDER_TIMEOUT_MS ||
-        env.REVIEW_PROVIDER_TIMEOUT_MS ||
-        "600000",
-      "REVIEWBOT_RESPONSIVENESS_AI_PROVIDER_TIMEOUT_MS",
-      1000,
-      900000
+    providerTimeoutMs: Math.max(
+      boundedPositiveInt(
+        args.visualProviderTimeoutMs ||
+          env.REVIEWBOT_RESPONSIVENESS_AI_PROVIDER_TIMEOUT_MS ||
+          env.REVIEW_PROVIDER_TIMEOUT_MS ||
+          "600000",
+        "REVIEWBOT_RESPONSIVENESS_AI_PROVIDER_TIMEOUT_MS",
+        1000,
+        900000
+      ),
+      modelThinksByDefault(provider, model)
+        ? boundedPositiveInt(
+            env.REVIEW_THINKING_PROVIDER_TIMEOUT_MS || "360000",
+            "REVIEW_THINKING_PROVIDER_TIMEOUT_MS",
+            1000,
+            900000
+          )
+        : 0
     ),
     estimatedCostUsd: nonNegativeNumber(
       args.visualEstimatedCostUsd ||

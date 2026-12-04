@@ -68,10 +68,11 @@ multiple lanes.
 
 ## Lanes
 
-Lanes are configured centrally:
+Lanes are configured centrally. Production runs one lane; each added lane, such
+as `openai:gpt-5.5`, runs every review kind again:
 
 ```text
-REVIEWBOT_REVIEW_LANES=anthropic:claude-opus-5-5,openai:gpt-5.5
+REVIEWBOT_REVIEW_LANES=anthropic:claude-opus-5-5
 ```
 
 If `REVIEWBOT_REVIEW_LANES` is empty, the app creates one lane from:

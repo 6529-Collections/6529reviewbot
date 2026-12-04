@@ -10,7 +10,9 @@ const { defaultModelForProvider } = require("../src/model-catalog.cjs");
 
 // Self review uses the catalog's default Anthropic model, so one catalog change moves it with the
 // central default.
-const SELF_REVIEW_LANES = [{ provider: "anthropic", model: defaultModelForProvider("anthropic") }];
+function selfReviewLanes(env) {
+  return [{ provider: "anthropic", model: defaultModelForProvider("anthropic", env) }];
+}
 const SELF_REVIEW_MAX_JOBS = 12;
 
 function planSelfReview(env = process.env, options = {}) {
@@ -102,7 +104,7 @@ function planSelfReview(env = process.env, options = {}) {
   const jobs = createReviewJobs(
     event,
     {},
-    { maxJobsPerDelivery: SELF_REVIEW_MAX_JOBS, lanes: SELF_REVIEW_LANES }
+    { maxJobsPerDelivery: SELF_REVIEW_MAX_JOBS, lanes: selfReviewLanes(env) }
   );
   return {
     prNumber,
