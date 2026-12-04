@@ -145,6 +145,22 @@ The checklist tracks these phases:
 - rollback and decision: spend-stop controls, manual security review, and
   explicit release decision.
 
+After cutover, ship server image updates with
+[Updating the 6529 Production Image](container-deployment.md#updating-the-6529-production-image).
+On 2026-12-01 the 6529 production deployment moved out of the shared AWS
+account into a dedicated account, running ECS Fargate behind an ALB instead of
+App Runner. The webhook hostname, GitHub App, and repository variables were
+switched in the same window, and deliveries that failed during the pause were
+redelivered. Treat a future account or hosting move as a new cutover:
+- pause the old server and let queued review jobs drain;
+- copy the usage ledger from a final snapshot;
+- switch the hostname and repository variables together;
+- redeliver failed webhook deliveries.
+
+A restored copy of the server processes its pending webhook inbox as soon as
+it starts. Keep a copy out of real traffic until the cutover itself, so it
+can't dispatch duplicate reviews.
+
 ## Public Safety
 
 The renderer redacts common secret-shaped strings, AWS account ids, and AWS

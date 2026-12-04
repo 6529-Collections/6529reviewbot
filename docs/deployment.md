@@ -185,6 +185,16 @@ GitHub App, provider, AWS, alert, and admin-auth secrets at runtime, and keep
 the image digest and vulnerability scan in the private operator evidence
 record. See [container-deployment.md](container-deployment.md).
 
+For 6529 production, the central server, usage ledger, screenshot bucket, and
+review-job OIDC role live in a dedicated AWS account. Their infrastructure is
+code in the private 6529 infrastructure repository. To ship a new server
+image, follow
+[Updating the 6529 Production Image](container-deployment.md#updating-the-6529-production-image).
+The worker's repository variables (`REVIEW_USAGE_AWS_ROLE_ARN`,
+`REVIEW_USAGE_DB_RESOURCE_ARN`, `REVIEW_USAGE_DB_SECRET_ARN`, and the
+screenshot bucket variables) must point at that account's resources. Change
+them only together with the infrastructure that backs them.
+
 Use [AWS IAM Templates](../infra/aws/README.md) as the starting point for
 GitHub Actions OIDC trust and least-privilege Data API/SNS/SES policies.
 Replace all placeholders, scope trust to the bot repository or protected

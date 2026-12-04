@@ -153,9 +153,63 @@ Use a hosting platform that can provide:
 - restart and rollback controls;
 - IAM roles or OIDC for AWS access.
 
-For AWS, ECS Fargate or App Runner are both reasonable starting points. Keep
-Aurora, Secrets Manager, SNS, SES, and registry identifiers in private
-operator runbooks rather than public release notes.
+For AWS, use ECS Fargate behind an Application Load Balancer. AWS App Runner
+no longer accepts new customers, so a new AWS account cannot create App
+Runner services. Keep Aurora, Secrets Manager, SNS, SES, and registry
+identifiers in private operator runbooks rather than public release notes.
+
+### 6529 Production
+
+Since 2026-12-01 the 6529 production central server runs in a dedicated AWS
+account that holds only this bot. The infrastructure is defined as code in
+the private 6529 infrastructure repository (`Reviewbot` stack). The stack holds:
+
+- a single ECS Fargate task (0.5 vCPU, 1 GB) behind an internet-facing ALB
+  that terminates HTTPS for the webhook hostname;
+- the usage ledger (Aurora PostgreSQL Serverless v2, reached only through the
+  RDS Data API);
+- the screenshot bucket, the image registry, and the runtime secrets in
+  Secrets Manager;
+- the GitHub Actions OIDC role the review jobs use.
+
+Non-secret settings live in that repository, not in this one. Account IDs,
+ARNs, and resource names stay in the private repository and operator runbook.
+
+Size the task for bursts, not idle load. At 0.25 vCPU the server reached
+100% CPU whenever several webhooks arrived together, because each Data API
+call starts a short-lived Node child process. Health checks then timed out and
+the task was replaced. The ALB health check allows a 10-second timeout and
+5 failed checks before a task counts as unhealthy.
+
+### Updating the 6529 Production Image
+
+Ship a new central server image through the infrastructure repository, never
+by editing the ECS task definition or service by hand. Hand edits drift from
+the stack and are overwritten by the next deploy.
+
+1. Build the image from a reviewed commit on `main` for `linux/amd64`. Tag it
+   `<short commit sha>-<UTC yyyymmddHHMM>`.
+2. Push it to the production account's ECR repository. Record the pushed
+   digest in the private operator evidence record.
+3. In the infrastructure repository, open a PR that changes only the
+   `Reviewbot` image tag. Add any new non-secret settings to its settings file
+   in the same PR. Add new secrets to Secrets Manager first, then to the
+   stack's runtime secret list.
+4. Run `cdk diff` for the `Reviewbot` stack. For an image-only change, the diff
+   should show only the task definition image and the service's task
+   definition reference.
+5. Run `cdk deploy` for the `Reviewbot` stack and merge the PR. ECS starts the
+   new task before it stops the old one, and the deployment circuit breaker
+   rolls back if the new task fails its health checks.
+6. Verify:
+   - `GET /healthz` on the webhook hostname returns `{"ok":true}`;
+   - the server log shows `listening on port 8080`, with webhook inbox passes
+     and no failures;
+   - the running task's image digest matches the pushed digest;
+   - one real review completes end to end.
+
+Roll back by restoring the previous image tag in the infrastructure
+repository and deploying again.
 
 ## Verification
 
@@ -199,3 +253,5 @@ REVIEWBOT_PUBLIC_REPO_MODE=off
 
 If image rollback is needed, redeploy the prior reviewed image digest and keep
 provider keys disabled until webhook replay and budget checks are understood.
+For 6529 production, roll back through the infrastructure repository as
+described in [Updating the 6529 Production Image](#updating-the-6529-production-image).
