@@ -89,6 +89,7 @@ async function runLanguageReview(options = {}) {
     countMarker: reviewBot.countMarker,
     recordUsage: reviewBot.recordUsage,
     callModel: reviewBot.callProvider,
+    getPrHeadSha,
     loadLanguageConfig: (s, pr) => loadLanguageConfigFromGitHub(s, pr, { env }),
     loadRecord: () => loadLanguageJudgeRecord(),
     assertWorkspaceAtHead,
@@ -156,15 +157,33 @@ async function runLanguageReview(options = {}) {
     });
   }
 
+  // The checkout is at headSha, and the diff comes from the live pull request. Read the PR head
+  // before and after loading the diff; when it moved, the diff may describe other text.
   let diffBundle;
+  let headAfterDiff;
   try {
     diffBundle = deps.getPrDiffBundle(settings, pr, headSha);
+    headAfterDiff = deps.getPrHeadSha(settings);
   } catch (error) {
     await postNotice(base, {
       reason: "diff_unavailable",
       lines: [`The pull request diff could not be loaded: ${errorText(error)}.`, "No model was called."],
     });
     throw error;
+  }
+  const movedTo = [pr.headRefOid, headAfterDiff].find(
+    (sha) => sha && String(sha).toLowerCase() !== headSha.toLowerCase()
+  );
+  if (movedTo) {
+    return postNotice(base, {
+      reason: "head_moved",
+      lines: [
+        `The pull request moved to ${inlineCode(String(movedTo).slice(0, 12))} while this pass graded ${inlineCode(
+          shortSha
+        )}, so its diff no longer matches the checkout. No model was called.`,
+        "A run for the new head grades it when `reviewKinds.followup` lists `language`; otherwise ask with `/6529bot review language`.",
+      ],
+    });
   }
   const diff = diffBundle.diff || "";
   const changedFiles = diffBundle.changedFiles || reviewBot.changedFilesFromPatch(diff);
@@ -187,6 +206,11 @@ async function runLanguageReview(options = {}) {
     deps.warn(budget.reason);
   }
 
+  const uncalibrated = strictestUncalibratedMode(settings.languageUncalibrated, language.uncalibrated);
+  const voiceGraded = (voice) =>
+    uncalibrated !== "skip" ||
+    calibrationFor(release, settings.provider, settings.model, voice).status === "calibrated";
+
   deps.assertWorkspaceAtHead(settings, headSha);
   const selection = selectLanguageTexts({
     changedFiles,
@@ -194,6 +218,7 @@ async function runLanguageReview(options = {}) {
     workspace: settings.workspace,
     maxFiles: settings.languageMaxFiles,
     maxFileChars: settings.languageMaxFileChars,
+    isVoiceGraded: voiceGraded,
   });
   if (!selection.texts.length) {
     if (!selection.skipped.length) {
@@ -206,11 +231,7 @@ async function runLanguageReview(options = {}) {
     });
   }
 
-  const voicePlans = planVoices(selection.texts, {
-    release,
-    settings,
-    uncalibrated: strictestUncalibratedMode(settings.languageUncalibrated, language.uncalibrated),
-  });
+  const voicePlans = planVoices(selection.texts, { release, settings, uncalibrated });
   const gradedVoices = voicePlans.filter((plan) => !plan.skipReason);
   if (!gradedVoices.length) {
     return postNotice(base, {
@@ -256,60 +277,74 @@ async function runLanguageReview(options = {}) {
   for (const batch of batches) {
     await gradeBatch(batch, { settings, deps });
   }
-  if (batches.every((batch) => batch.error)) {
-    await postNotice(base, {
-      reason: "every_call_failed",
-      lines: [`Every model call failed, so nothing was graded. The first error: ${batches[0].error}.`],
+  const marker = reviewBot.commentMarker(KIND, settings, shortSha);
+  const outcome = summarizeOutcome(voicePlans, batches, skipped);
+  // Every completed provider call is recorded, whether or not the comment reaches GitHub.
+  const recordPassUsage = (extra = {}) => {
+    if (settings.dryRun || settings.printComment) {
+      return;
+    }
+    const usage = aggregateUsage(batches);
+    deps.recordUsage(settings, {
+      pr,
+      headSha,
+      kind: KIND,
+      usage: usage.usage,
+      requestId: usage.requestId,
+      providerResponseId: usage.providerResponseId,
+      actualCostUsd: usage.actualCostUsd,
+      metadata: {
+        advisory: true,
+        marker,
+        writer: release.tag,
+        writerCommit: release.commit,
+        grade: outcome.grade,
+        passes: outcome.passes,
+        calls: batches.filter((batch) => !batch.error).length,
+        failedCalls: batches.filter((batch) => batch.error).length,
+        texts: selection.texts.length,
+        skippedTexts: skipped.length,
+        voices: voicePlans.map((plan) => ({
+          voice: plan.voice,
+          texts: plan.files.length,
+          calibration: plan.calibration.status,
+          skipped: Boolean(plan.skipReason),
+        })),
+        ...extra,
+      },
     });
+  };
+
+  if (batches.every((batch) => batch.error)) {
+    await publishThenRecord(deps, () =>
+      postNotice(base, {
+        reason: "every_call_failed",
+        lines: [`Every model call failed, so nothing was graded. The first error: ${batches[0].error}.`],
+      })
+    , () => recordPassUsage({ everyCallFailed: true }));
     throw new Error(`Every language judge call failed; first error: ${batches[0].error}`);
   }
 
-  const outcome = summarizeOutcome(voicePlans, batches, skipped);
   const comment = buildLanguageComment({ ...context, voicePlans, batches, skipped, outcome, writer });
   if (settings.dryRun || settings.printComment) {
     deps.write(`${comment}\n`);
     return { comment, batches, outcome };
   }
 
-  const marker = reviewBot.commentMarker(KIND, settings, shortSha);
-  const commentsBefore = deps.getPrComments(settings);
-  const beforeCount = deps.countMarker(commentsBefore, marker, settings);
-  deps.postComment(settings, comment);
-  const afterCount = deps.countMarker(deps.getPrComments(settings), marker, settings);
-  if (afterCount !== beforeCount + 1) {
-    throw new Error(
-      `Expected exactly one new language review marker, but count changed from ${beforeCount} to ${afterCount}.`
-    );
-  }
-
-  const usage = aggregateUsage(batches);
-  deps.recordUsage(settings, {
-    pr,
-    headSha,
-    kind: KIND,
-    usage: usage.usage,
-    requestId: usage.requestId,
-    providerResponseId: usage.providerResponseId,
-    actualCostUsd: usage.actualCostUsd,
-    metadata: {
-      advisory: true,
-      marker,
-      writer: release.tag,
-      writerCommit: release.commit,
-      grade: outcome.grade,
-      passes: outcome.passes,
-      calls: batches.filter((batch) => !batch.error).length,
-      failedCalls: batches.filter((batch) => batch.error).length,
-      texts: selection.texts.length,
-      skippedTexts: skipped.length,
-      voices: voicePlans.map((plan) => ({
-        voice: plan.voice,
-        texts: plan.files.length,
-        calibration: plan.calibration.status,
-        skipped: Boolean(plan.skipReason),
-      })),
+  await publishThenRecord(
+    deps,
+    () => {
+      const beforeCount = deps.countMarker(deps.getPrComments(settings), marker, settings);
+      deps.postComment(settings, comment);
+      const afterCount = deps.countMarker(deps.getPrComments(settings), marker, settings);
+      if (afterCount !== beforeCount + 1) {
+        throw new Error(
+          `Expected exactly one new language review marker, but count changed from ${beforeCount} to ${afterCount}.`
+        );
+      }
     },
-  });
+    () => recordPassUsage()
+  );
   deps.log(`posted language review for ${shortSha}`);
   return { comment, batches, outcome };
 }
@@ -362,6 +397,36 @@ function readSettings(args = {}, env = process.env) {
   };
 }
 
+// Publishes, then records usage even when publishing failed; the publishing error wins.
+async function publishThenRecord(deps, publish, record) {
+  let publishError = null;
+  try {
+    await publish();
+  } catch (error) {
+    publishError = error;
+  }
+  try {
+    record();
+  } catch (error) {
+    if (!publishError) {
+      throw error;
+    }
+    deps.warn(`usage ledger write failed after a publishing error: ${errorText(error)}`);
+  }
+  if (publishError) {
+    throw publishError;
+  }
+}
+
+function getPrHeadSha(settings) {
+  const output = childProcess.execFileSync(
+    "gh",
+    ["pr", "view", settings.prNumber, "--repo", settings.repo, "--json", "headRefOid", "--jq", ".headRefOid"],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], windowsHide: true }
+  );
+  return output.trim();
+}
+
 // The central policy and the repository may each skip uncalibrated voices; the stricter wins.
 function strictestUncalibratedMode(central = "warn", repository = "warn") {
   return central === "skip" || repository === "skip" ? "skip" : "warn";
@@ -374,18 +439,29 @@ async function loadLanguageConfigFromGitHub(settings, pr, options = {}) {
     ...repositoryConfig.repositoryConfigPolicyFromEnv(options.env || process.env),
     source: "github",
   };
+  const baseSha = settings.baseSha || pr.baseRefOid || "";
+  if (!/^[0-9a-f]{40}$/i.test(baseSha)) {
+    // Without a base commit the config would come from a moving branch tip; refuse instead.
+    return { status: "unavailable", path: "", ref: "", reason: "no base commit SHA is known for this pull request", language: null };
+  }
   const event = {
-    repository: { fullName: settings.repo, defaultBranch: pr.baseRefName || "" },
-    baseSha: settings.baseSha || pr.baseRefOid || "",
+    repository: { fullName: settings.repo, defaultBranch: "" },
+    baseSha,
   };
   const fetchImpl =
     options.fetchImpl ||
     ((url, init = {}) => fetch(url, { ...init, signal: AbortSignal.timeout(CONFIG_FETCH_TIMEOUT_MS) }));
-  const result = await repositoryConfig.loadRepositoryConfigFromGitHub(event, {
-    policy,
-    githubToken: settings.githubToken,
-    fetchImpl,
-  });
+  let result;
+  try {
+    result = await repositoryConfig.loadRepositoryConfigFromGitHub(event, {
+      policy,
+      githubToken: settings.githubToken,
+      fetchImpl,
+    });
+  } catch (error) {
+    // A timeout or network error is a config GitHub did not return, not an invalid config.
+    return { status: "unavailable", path: "", ref: baseSha, reason: errorText(error), language: null };
+  }
   return {
     status: result.status,
     path: result.path || "",
@@ -416,9 +492,12 @@ function assertWorkspaceAtHead(settings, headSha) {
 }
 
 // The changed files the language config selects, each read as text from the PR head checkout.
-function selectLanguageTexts({ changedFiles, language, workspace, maxFiles, maxFileChars }) {
+// A file in a voice the pass will not grade (`isVoiceGraded` false) is kept for the voice table
+// but does not use one of the `maxFiles` places.
+function selectLanguageTexts({ changedFiles, language, workspace, maxFiles, maxFileChars, isVoiceGraded = () => true }) {
   const texts = [];
   const skipped = [];
+  let gradedCount = 0;
   let root;
   try {
     root = fs.realpathSync(path.resolve(workspace));
@@ -487,10 +566,12 @@ function selectLanguageTexts({ changedFiles, language, workspace, maxFiles, maxF
     if (!text.trim()) {
       continue;
     }
-    if (texts.length >= maxFiles) {
+    const graded = isVoiceGraded(chosen.voice);
+    if (graded && gradedCount >= maxFiles) {
       skipped.push({ file, reason: `the pass grades at most ${maxFiles} files` });
       continue;
     }
+    gradedCount += graded ? 1 : 0;
     texts.push({ file, voice: chosen.voice, chars: text.length });
   }
   return { texts, skipped };
@@ -555,6 +636,8 @@ async function gradeBatch(batch, { settings, deps }) {
     const result = settings.dryRun
       ? dryRunAnswer(batch)
       : await deps.callModel(settings, { system: LANGUAGE_SYSTEM_PROMPT, user: batch.prompt });
+    // Kept before the text check, so the usage of an empty answer is still recorded.
+    batch.result = result;
     const checked = reviewBot.requireProviderReviewText(result, settings);
     batch.result = checked;
     batch.answer = checked.text;
@@ -676,21 +759,30 @@ function validateGrades(value, expectedFiles) {
   if (grade === null) {
     problems.push("its grades object has no whole-number grade from 1 to 10");
   }
-  const given = {};
+  // Exact keys first; a key with backticks or a `./` prefix is read only when no exact key names
+  // that file.
+  const exact = new Map();
+  const cleaned = new Map();
   if (value.texts && typeof value.texts === "object" && !Array.isArray(value.texts)) {
     for (const [key, textGrade] of Object.entries(value.texts)) {
-      const normalized = normalizeTextKey(key);
       const parsed = gradeValue(textGrade);
-      if (normalized && parsed !== null) {
-        given[normalized] = parsed;
+      if (parsed === null) {
+        continue;
+      }
+      exact.set(key, parsed);
+      const normalized = normalizeTextKey(key);
+      if (normalized && !cleaned.has(normalized)) {
+        cleaned.set(normalized, parsed);
       }
     }
   }
   const texts = {};
   const missing = [];
   for (const file of expectedFiles) {
-    if (Object.prototype.hasOwnProperty.call(given, file)) {
-      texts[file] = given[file];
+    if (exact.has(file)) {
+      texts[file] = exact.get(file);
+    } else if (cleaned.has(file)) {
+      texts[file] = cleaned.get(file);
     } else {
       missing.push(file);
     }
@@ -709,9 +801,12 @@ function validateGrades(value, expectedFiles) {
         .slice(0, 50)
         .map((item) => item.trim().slice(0, 300))
     : [];
+  // The change's grade is the lowest grade of the texts it graded. The object's own `grade` only
+  // checks that answer: a grade that disagrees with its texts is reported, not used.
   return {
-    grade,
-    passes: grade === null ? null : grade >= LANGUAGE_PASS_MARK,
+    grade: lowest,
+    reportedGrade: grade,
+    passes: lowest === null ? null : lowest >= LANGUAGE_PASS_MARK,
     texts,
     untrue,
     problems,
@@ -1120,11 +1215,15 @@ function prepareWriterCheckout(settings, record, release, options = {}) {
       git(["init", "--quiet"]);
       git(["fetch", "--quiet", "--depth=1", "--no-tags", url, release.commit]);
       git(["-c", "advice.detachedHead=false", "checkout", "--quiet", "--detach", "FETCH_HEAD"]);
-      fs.rmSync(dir, { recursive: true, force: true });
+      // A populated folder is never replaced: another run may have filled it during the fetch,
+      // and may be reading it. Only a folder that fails the check is cleared.
+      if (fs.existsSync(dir) && !isWriterCheckoutAt(dir, release.commit, run)) {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
       try {
         fs.renameSync(staging, dir);
       } catch (error) {
-        // Another run may have filled the cache first; its checkout is as good as this one.
+        // Renaming onto an existing folder fails; another run's checkout is as good as this one.
         if (!isWriterCheckoutAt(dir, release.commit, run)) {
           throw error;
         }

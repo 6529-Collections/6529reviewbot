@@ -122,41 +122,78 @@ function matchPathPattern(file, pattern) {
   if (pattern.endsWith("/")) {
     return `/${rel}`.includes(`/${pattern}`) || rel.startsWith(pattern);
   }
-  return globRegExp(pattern).test(rel);
+  return globMatch(globTokens(pattern), rel);
 }
 
 const globCache = new Map();
 
-function globRegExp(pattern) {
+// 6529 Writer compiles a pattern to a regular expression: `**/` to `(?:.*/)?`, `**` to `.*`,
+// `*` to `[^/]*` and `?` to `[^/]`, matched against the whole path. A backtracking regexp with
+// several wildcards can take exponential time on a long path, so this matcher walks the same
+// tokens with a table instead: work grows with pattern length times path length.
+function globTokens(pattern) {
   if (globCache.has(pattern)) {
     return globCache.get(pattern);
   }
-  let out = "";
+  const tokens = [];
   let index = 0;
   while (index < pattern.length) {
     if (pattern.startsWith("**/", index)) {
-      out += "(?:.*/)?";
+      tokens.push({ type: "dirs" });
       index += 3;
     } else if (pattern.startsWith("**", index)) {
-      out += ".*";
+      tokens.push({ type: "any" });
       index += 2;
     } else if (pattern[index] === "*") {
-      out += "[^/]*";
+      tokens.push({ type: "star" });
       index += 1;
     } else if (pattern[index] === "?") {
-      out += "[^/]";
+      tokens.push({ type: "one" });
       index += 1;
     } else {
-      out += pattern[index].replace(/[.*+?^${}()|[\]\\/-]/g, "\\$&");
+      tokens.push({ type: "literal", char: pattern[index] });
       index += 1;
     }
   }
-  const regexp = new RegExp(`^(?:${out})$`);
   if (globCache.size > 512) {
     globCache.clear();
   }
-  globCache.set(pattern, regexp);
-  return regexp;
+  globCache.set(pattern, tokens);
+  return tokens;
+}
+
+// reached[j] is 1 when the tokens so far match text[0..j). Python's `.` does not match a newline
+// and `[^/]` does, and this matcher keeps both rules.
+function globMatch(tokens, text) {
+  const length = text.length;
+  let reached = new Uint8Array(length + 1);
+  reached[0] = 1;
+  for (const token of tokens) {
+    const next = new Uint8Array(length + 1);
+    if (token.type === "literal" || token.type === "one") {
+      for (let j = 0; j < length; j += 1) {
+        if (reached[j] && (token.type === "one" ? text[j] !== "/" : text[j] === token.char)) {
+          next[j + 1] = 1;
+        }
+      }
+    } else if (token.type === "star" || token.type === "any") {
+      const stop = token.type === "star" ? "/" : "\n";
+      next[0] = reached[0];
+      for (let j = 1; j <= length; j += 1) {
+        next[j] = reached[j] || (next[j - 1] && text[j - 1] !== stop) ? 1 : 0;
+      }
+    } else {
+      // `(?:.*/)?`: nothing, or any run without a newline that ends in `/`.
+      let open = 0;
+      next[0] = reached[0];
+      for (let j = 1; j <= length; j += 1) {
+        open = reached[j - 1] || (open && text[j - 2] !== "\n") ? 1 : 0;
+        next[j] = reached[j] || (open && text[j - 1] === "/") ? 1 : 0;
+      }
+    }
+    reached = next;
+  }
+  return reached[length] === 1;
 }
 
 function languageVoiceFor(file, config) {

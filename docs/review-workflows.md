@@ -417,7 +417,8 @@ The language kind grades the public text a PR changes with the language judge
 of the 6529 Writer release the repository pins in its `language` config key,
 in the voice the config sets for each file. 6529 Writer builds the grading
 prompt from the approved commit in `config/language-judge.json`; the bot sends
-it to the lane's model, one call per voice, and posts the answer.
+it to the lane's model, one call per voice (more when it splits a voice's files),
+and posts the answer.
 
 Focus:
 

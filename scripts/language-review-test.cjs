@@ -51,6 +51,9 @@ test("path patterns follow 6529 Writer's rules", () => {
   for (const [file, pattern, expected] of cases) {
     assert.equal(matchPathPattern(file, pattern), expected, `${pattern} on ${file}`);
   }
+  const started = Date.now();
+  assert.equal(matchPathPattern("a".repeat(4000), "**a**a**a**a**a**a**a**a**a**a**b"), false);
+  assert(Date.now() - started < 1000, "a many-wildcard pattern stays fast on a long path");
 });
 
 test("the language config is validated and defaulted", () => {
@@ -166,6 +169,41 @@ test("comment commands can request the language kind", () => {
   assert.deepEqual(githubWebhook.parseReviewCommand("/6529bot review language").reviewKinds, ["language"]);
   assert.deepEqual(githubWebhook.parseReviewCommand("@6529bot language").reviewKinds, ["language"]);
   assert(!githubWebhook.INITIAL_REVIEW_KINDS.includes("language"));
+});
+
+test("the config loader fails closed without a base commit and on network errors", async () => {
+  const settings = { repo: "6529-Collections/example", baseSha: "", githubToken: "" };
+  const noBase = await languageReview.loadLanguageConfigFromGitHub(settings, { baseRefName: "main" }, { env: {} });
+  assert.equal(noBase.status, "unavailable");
+  assert.match(noBase.reason, /no base commit SHA/);
+
+  const timedOut = await languageReview.loadLanguageConfigFromGitHub(
+    { ...settings, baseSha: "1".repeat(40) },
+    {},
+    { env: {}, fetchImpl: async () => { throw new Error("The operation was aborted due to timeout"); } }
+  );
+  assert.equal(timedOut.status, "unavailable");
+  assert.match(timedOut.reason, /timeout/);
+
+  let requestedRef = "";
+  const loaded = await languageReview.loadLanguageConfigFromGitHub(
+    { ...settings, baseSha: "2".repeat(40) },
+    {},
+    {
+      env: {},
+      fetchImpl: async (url) => {
+        requestedRef = new URL(url).searchParams.get("ref");
+        const text = "version: 1\nlanguage:\n  writer: v0.9.0\n  voice: technical\n";
+        return {
+          status: 200,
+          ok: true,
+          json: async () => ({ type: "file", encoding: "base64", content: Buffer.from(text).toString("base64") }),
+        };
+      },
+    }
+  );
+  assert.equal(requestedRef, "2".repeat(40), "the config is read at the base commit");
+  assert.equal(loaded.language.voice, "technical");
 });
 
 test("the bot's release record loads and answers calibration lookups", () => {
@@ -353,6 +391,21 @@ test("changed text files are selected safely from the head checkout", () => {
     });
     assert.equal(limited.texts.length, 2);
     assert.match(limited.skipped[0].reason, /at most 2 files/);
+
+    const skippedVoiceFirst = languageReview.selectLanguageTexts({
+      changedFiles: ["README.md", "docs/guide.md"],
+      language,
+      workspace,
+      maxFiles: 1,
+      maxFileChars: 100,
+      isVoiceGraded: (voice) => voice !== "editorial",
+    });
+    assert.deepEqual(
+      skippedVoiceFirst.texts.map((item) => item.file),
+      ["README.md", "docs/guide.md"],
+      "a file in a skipped voice does not take a graded file's place"
+    );
+    assert.deepEqual(skippedVoiceFirst.skipped, []);
     fs.rmSync(outside, { recursive: true, force: true });
   } finally {
     fs.rmSync(workspace, { recursive: true, force: true });
@@ -561,6 +614,54 @@ test("an oversized comment is trimmed under GitHub's limit", async () => {
   assert(comment.length <= languageReview.MAX_COMMENT_CHARS, `comment is ${comment.length} characters`);
   assert(comment.includes("was cut to"));
   assert(!comment.includes("Prompt for all review comments with AI agents"));
+  const history = reviewBot.extractReviewHistory([{ author: "github-actions[bot]", body: comment }], {
+    trustedMarkerAuthors: ["github-actions[bot]"],
+  });
+  assert.equal(history.length, 1, "the marker survives trimming");
+  assert.equal(history[0].grade, 5);
+});
+
+test("a PR that moved during the pass is not graded against a stale diff", async () => {
+  const moved = languageHarness({ headAfterDiff: "f".repeat(40) });
+  const result = await languageReview.runLanguageReview(moved.options);
+  assert.equal(result.reason, "head_moved");
+  assert.equal(moved.state.calls.length, 0);
+  assert(moved.state.posted[0].includes("moved to `ffffffffffff` while this pass graded `abcdef123456`"));
+});
+
+test("usage is recorded when the comment cannot be posted or every call fails", async () => {
+  const postFails = languageHarness({
+    postError: new Error("GitHub returned HTTP 502"),
+    answers: { developer: answer(9, { "AGENTS.md": 9 }), technical: answer(8, { "docs/guide.md": 8, "README.md": 8 }) },
+  });
+  await assert.rejects(() => languageReview.runLanguageReview(postFails.options), /HTTP 502/);
+  assert(postFails.state.usage, "usage is recorded although posting failed");
+  assert.equal(postFails.state.usage.usage.inputTokens, 200);
+
+  const allFail = languageHarness({ answers: { developer: new Error("down"), technical: new Error("down") } });
+  await assert.rejects(() => languageReview.runLanguageReview(allFail.options), /Every language judge call failed/);
+  assert.equal(allFail.state.usage.metadata.everyCallFailed, true);
+
+  const empty = languageHarness({ answers: { developer: "", technical: answer(8, { "docs/guide.md": 8, "README.md": 8 }) } });
+  await languageReview.runLanguageReview(empty.options);
+  assert.equal(empty.state.usage.usage.inputTokens, 200, "an empty answer's usage still counts");
+  assert(empty.state.posted[0].includes("The model call failed"));
+});
+
+test("a grades object that disagrees with its texts does not set the verdict", async () => {
+  const harness = languageHarness({
+    changedFiles: ["AGENTS.md"],
+    calibrationResult: "calibrated",
+    answers: { developer: '## Language review: 2/10, fails (pass mark 8)\n\n{"grade": 2, "texts": {"AGENTS.md": 9}}' },
+  });
+  const result = await languageReview.runLanguageReview(harness.options);
+  assert.equal(result.outcome.grade, 9);
+  assert.equal(result.outcome.verdict, "Partly graded");
+  assert(harness.state.posted[0].includes("its grade, 2, is not the lowest text grade, 9"));
+
+  const exactFirst = languageReview.parseJudgeAnswer('{"grade": 6, "texts": {"`odd.md": 6, "odd.md": 9}}', ["`odd.md"]);
+  assert.deepEqual(exactFirst.texts, { "`odd.md": 6 }, "an exact key wins over a cleaned one");
+  assert.deepEqual(exactFirst.problems, []);
 });
 
 test("dry run and prompt preview call no model and post nothing", async () => {
@@ -646,6 +747,27 @@ test("the pinned 6529 Writer tag must still point at the approved commit", () =>
     const fetchCount = seen.filter((line) => line.startsWith("fetch")).length;
     languageReview.prepareWriterCheckout(settings, record, release, { run: fetched });
     assert.equal(seen.filter((line) => line.startsWith("fetch")).length, fetchCount, "a clean cached checkout is reused");
+
+    // Another run publishes the same commit while this one fetches: its checkout must survive.
+    const raceCache = path.join(cacheDir, "race");
+    const published = path.join(raceCache, WRITER_COMMIT);
+    const racing = (command, args, options) => {
+      if (args[0] === "fetch") {
+        writeFile(published, "src/writer6529/cli.py", "");
+        writeFile(published, "winner.txt", "first run\n");
+        fs.mkdirSync(path.join(published, "guide", "patterns"), { recursive: true });
+        fs.mkdirSync(path.join(published, ".git"), { recursive: true });
+      }
+      return fetched(command, args, options);
+    };
+    const raced = languageReview.prepareWriterCheckout({ ...settings, writerCacheDir: raceCache }, record, release, { run: racing });
+    assert.equal(raced.dir, published);
+    assert(fs.existsSync(path.join(published, "winner.txt")), "the published checkout is kept, not replaced");
+    assert.deepEqual(
+      fs.readdirSync(raceCache).filter((name) => name.includes(".tmp-")),
+      [],
+      "the losing staging folder is removed"
+    );
   } finally {
     fs.rmSync(cacheDir, { recursive: true, force: true });
   }
@@ -777,6 +899,31 @@ test("calibration answers are scored and recorded", async () => {
       () => languageCalibration.runLanguageCalibration({ args: { writer: "v1.0.0", provider: "anthropic", model: "m", voice: "technical" }, env: {}, recordPath }),
       /not an approved release/
     );
+
+    // An answer with no grade lines records nothing, and its evidence is kept without scoring.
+    const answersDir = path.join(dir, "answers");
+    const before = fs.readFileSync(recordPath, "utf8");
+    let scored = false;
+    const empty = await languageCalibration.runLanguageCalibration({
+      args: { writer: "v0.9.0", provider: "anthropic", model: "m2", voice: "editorial", write: true, answersDir },
+      env: {},
+      recordPath,
+      prepareWriter: () => ({ dir, srcDir: path.join(dir, "src") }),
+      runWriter: (_settings, _writer, args) => {
+        if (args[1] === "score") {
+          scored = true;
+        }
+        return "calibration prompt";
+      },
+      callModel: async () => ({ text: "I cannot grade these.", usage: reviewBot.emptyUsage() }),
+      today: () => "2026-12-04",
+      log: () => {},
+    });
+    assert.equal(empty.ok, false);
+    assert.match(empty.failures[0].error, /no \{"id": \.\.\., "grade": N\} lines/);
+    assert.equal(scored, false);
+    assert.equal(fs.readFileSync(recordPath, "utf8"), before, "nothing is written");
+    assert(fs.existsSync(path.join(answersDir, "v0.9.0-anthropic-m2-editorial.answer.txt")));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -848,7 +995,13 @@ function languageHarness(overrides = {}) {
     }),
     getPrDiffBundle: () => ({ diff: "+a\n+b\n", changedFiles }),
     getPrComments: () => [...existingComments, ...state.posted.map((body) => ({ author: "github-actions[bot]", body }))],
-    postComment: (_settings, body) => state.posted.push(body),
+    getPrHeadSha: () => overrides.headAfterDiff || HEAD,
+    postComment: (_settings, body) => {
+      if (overrides.postError) {
+        throw overrides.postError;
+      }
+      state.posted.push(body);
+    },
     countMarker: (comments, marker) => comments.filter((comment) => comment.body.includes(`"marker":"${marker}"`)).length,
     recordUsage: (_settings, payload) => {
       state.usage = payload;
@@ -878,7 +1031,7 @@ function languageHarness(overrides = {}) {
         throw reply;
       }
       return {
-        text: reply || answer(8, {}),
+        text: reply === undefined ? answer(8, {}) : reply,
         usage: { inputTokens: 100, cachedInputTokens: 0, outputTokens: 10, reasoningTokens: 0, totalTokens: 110 },
         providerResponseId: `resp-${voice}`,
       };

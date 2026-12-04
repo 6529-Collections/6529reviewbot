@@ -34,7 +34,12 @@ checker in its own CI; this kind does not gate anything.
 7. Posts one comment with the verdict, the grade, a table of voices, a warning
    for each voice the model is not calibrated in, and the judge's answer for
    each voice.
-8. Records the provider usage in the usage ledger, as every kind does.
+8. Records the provider usage in the usage ledger, as every kind does. It
+   records every completed call, also when the comment could not be posted.
+
+The diff comes from the live pull request and the files from a checkout of
+the job's head commit, so the pass reads the PR head before and after it loads
+the diff. When the PR moved, it posts a notice and grades nothing.
 
 Each text is graded whole, unchanged lines included, because the judge grades a
 text as a whole. A pull request that changes no selected file gets no comment
@@ -95,6 +100,12 @@ calls no model.
 
 [`templates/language-repository-config.yml`](../templates/language-repository-config.yml)
 holds the same example.
+
+With the default `include`, the bot grades Markdown only, so the
+`contracts/**` pattern above gives Markdown under `contracts/` the solidity
+voice. To grade other files, such as Solidity sources for their NatSpec, add
+their patterns to `include`. The judge then reads each of those files whole,
+code included.
 
 ## Keys
 
@@ -187,8 +198,9 @@ For each voice the helper builds `6529-writer judge calibration --voice VOICE`
 from the approved commit. It sends that prompt to the model with the review
 job's system prompt and its `REVIEW_LANGUAGE_*`, `REVIEW_TEMPERATURE` and
 `REVIEW_REASONING_EFFORT` settings. It keeps the `{"id": ..., "grade": N}`
-lines of the answer and runs `6529-writer judge score` on them. Status 0 records `calibrated` and status 1
-`not-calibrated`. A grades file that `judge score` cannot read records nothing.
+lines of the answer and runs `6529-writer judge score` on them. Status 0
+records `calibrated` and status 1 `not-calibrated`. An answer with no grade
+lines, or a grades file that `judge score` cannot read, records nothing.
 `--write` updates `config/language-judge.json`; without it the helper only
 prints the entries. `--answers-dir` keeps each prompt, answer, grades file and
 score output as evidence; `tmp/` is ignored by git. Open a pull request with
@@ -235,6 +247,10 @@ of a pull request is calibrated, the pass posts a notice and calls no model.
 ...
 ```
 
+- The grade of a call is the lowest grade in its `texts`, and the pass's grade
+  is the lowest of those. The answer's own `grade` field only checks the
+  answer: when it disagrees with the text grades, the comment says so and the
+  call counts as partly read.
 - The verdict is `Passes` when every selected text was graded and every grade
   is 8 or more. It is `Below the pass mark` when a grade is under 8. Otherwise
   it is `Partly graded`: a call failed, an answer had no readable grades, a
@@ -259,7 +275,8 @@ reasons:
 - the pinned release is not approved;
 - no changed file is gradable, or no grading prompt fits the input limit;
 - no voice is calibrated and uncalibrated voices are skipped;
-- the diff did not load, or the 6529 Writer checkout or run failed.
+- the diff did not load, or the 6529 Writer checkout or run failed;
+- the PR head moved while the pass ran.
 
 ## Operator Settings
 
@@ -331,8 +348,8 @@ that names `language`, and then blocks every review in that repository.
   commit messages.
 - It sends no sources or media with a text, so the judge cannot check a claim
   against a record the prompt does not hold.
-- It makes one call per voice. 6529 Writer's own release checks take the median
-  of three runs, because one model can grade an unchanged text differently on
-  each run.
+- It grades each text once: one call per voice, or more when it splits a
+  voice's files. 6529 Writer's own release checks take the median of three
+  runs, because one model can grade an unchanged text differently on each run.
 - It leaves an earlier language comment in place after a push, and posts a new
   one for the new head commit when `followup` lists the kind.

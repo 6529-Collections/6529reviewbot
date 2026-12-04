@@ -110,16 +110,24 @@ async function runLanguageCalibration(options = {}) {
     try {
       const gradesPath = path.join(workDir, `grades-${voice}.jsonl`);
       fs.writeFileSync(gradesPath, grades.map((item) => JSON.stringify(item)).join("\n") + "\n", "utf8");
+      // The evidence is saved before scoring, so a scorer failure does not cost another model call.
+      const stem = `${release.tag}-${safeFileStem(settings.provider)}-${safeFileStem(settings.model)}-${voice}`;
+      if (answersDir) {
+        fs.writeFileSync(path.join(answersDir, `${stem}.prompt.md`), prompt, "utf8");
+        fs.writeFileSync(path.join(answersDir, `${stem}.answer.txt`), result.text, "utf8");
+        fs.copyFileSync(gradesPath, path.join(answersDir, `${stem}.grades.jsonl`));
+      }
+      if (!grades.length) {
+        // An answer with no grade lines says nothing about calibration; record nothing.
+        failures.push({ voice, error: "the answer has no {\"id\": ..., \"grade\": N} lines" });
+        continue;
+      }
       const scored = deps.runWriter(settings, writer, ["judge", "score", gradesPath, "--voice", voice], {
         cwd: writer.dir,
         withStatus: true,
         allowStatus: [1, 2],
       });
       if (answersDir) {
-        const stem = `${release.tag}-${safeFileStem(settings.provider)}-${safeFileStem(settings.model)}-${voice}`;
-        fs.writeFileSync(path.join(answersDir, `${stem}.prompt.md`), prompt, "utf8");
-        fs.writeFileSync(path.join(answersDir, `${stem}.answer.txt`), result.text, "utf8");
-        fs.copyFileSync(gradesPath, path.join(answersDir, `${stem}.grades.jsonl`));
         fs.writeFileSync(path.join(answersDir, `${stem}.score.txt`), `${scored.stdout}${scored.stderr}`, "utf8");
       }
       const entry = calibrationEntryFromScore({
