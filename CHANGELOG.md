@@ -8,6 +8,12 @@ stabilized.
 
 ## Unreleased
 
+- Approved 6529 Writer v0.10.1 for the `language` kind, pinned to commit
+  `e31763d`, and moved the example configs to it. Its calibration prompts
+  match v0.10.0 apart from the version number in every voice but curatorial,
+  so those claude-opus-5-5 results are copied from v0.10.0 and marked as
+  copies; curatorial was calibrated again and is not calibrated. The docs now
+  state when a result may be copied to a new release.
 - Gave the `language` kind its own fixed lane, `anthropic:claude-opus-5-5`,
   the way `glm-swarm` has one; central and repository lanes no longer choose
   its model. Recorded that model's calibration at 6529 Writer v0.10.0. It is
