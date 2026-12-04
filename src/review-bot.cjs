@@ -515,6 +515,13 @@ function readSettings(args, kind) {
     );
   }
 
+  const thinking = modelThinksByDefault(provider, model);
+  const baseMaxOutputTokens = boundedPositiveInt("REVIEW_MAX_OUTPUT_TOKENS", 4000, HARD_LIMITS.maxOutputTokens);
+  const baseProviderTimeoutMs = boundedPositiveInt(
+    "REVIEW_PROVIDER_TIMEOUT_MS",
+    120000,
+    HARD_LIMITS.providerTimeoutMs
+  );
   return {
     kind,
     provider,
@@ -540,7 +547,14 @@ function readSettings(args, kind) {
     maxDiffChars: boundedPositiveInt("REVIEW_MAX_DIFF_CHARS", 250000, HARD_LIMITS.maxDiffChars),
     maxContextChars: boundedPositiveInt("REVIEW_MAX_CONTEXT_CHARS", 100000, HARD_LIMITS.maxContextChars),
     maxInputChars: boundedPositiveInt("REVIEW_MAX_INPUT_CHARS", 350000, HARD_LIMITS.maxInputChars),
-    maxOutputTokens: boundedPositiveInt("REVIEW_MAX_OUTPUT_TOKENS", 4000, HARD_LIMITS.maxOutputTokens),
+    // A model that thinks by default spends part of max_tokens on thinking, so it gets the larger of
+    // the two budgets, and more time.
+    maxOutputTokens: thinking
+      ? Math.max(
+          baseMaxOutputTokens,
+          boundedPositiveInt("REVIEW_THINKING_MAX_OUTPUT_TOKENS", 16000, HARD_LIMITS.maxOutputTokens)
+        )
+      : baseMaxOutputTokens,
     contextLines: boundedPositiveInt("REVIEW_CONTEXT_LINES", 60, HARD_LIMITS.contextLines),
     maxCommentsChars: boundedPositiveInt(
       "REVIEW_MAX_PRIOR_COMMENTS_CHARS",
@@ -557,11 +571,12 @@ function readSettings(args, kind) {
     openaiReasoningMode: enumEnv("REVIEW_OPENAI_REASONING", "auto", ["auto", "always", "never"]),
     openaiVerbosityMode: enumEnv("REVIEW_OPENAI_VERBOSITY", "auto", ["auto", "always", "never"]),
     temperature: numberEnv("REVIEW_TEMPERATURE", 0, 0, 2),
-    providerTimeoutMs: boundedPositiveInt(
-      "REVIEW_PROVIDER_TIMEOUT_MS",
-      120000,
-      HARD_LIMITS.providerTimeoutMs
-    ),
+    providerTimeoutMs: thinking
+      ? Math.max(
+          baseProviderTimeoutMs,
+          boundedPositiveInt("REVIEW_THINKING_PROVIDER_TIMEOUT_MS", 360000, HARD_LIMITS.providerTimeoutMs)
+        )
+      : baseProviderTimeoutMs,
     openrouterSiteUrl: env("OPENROUTER_SITE_URL", "https://6529.io"),
     openrouterAppName: env("OPENROUTER_APP_NAME", "6529bot review"),
     workflowRunId: env("GITHUB_RUN_ID", ""),
@@ -1590,6 +1605,15 @@ async function callAnthropic(settings, prompt) {
 
 // Claude Opus 4.7 and 4.8, and the Claude 5 generation (Opus, Sonnet and Haiku 5.x, Fable and
 // Mythos), reject non-default sampling parameters with a 400, so temperature is left out for them.
+// Anthropic models of the Claude 5 generation think unless told otherwise, and the bot does not
+// tell them otherwise; Opus 4.7 and 4.8 think only when asked.
+function modelThinksByDefault(provider, model) {
+  return (
+    provider === "anthropic" &&
+    /^claude-(?:(?:opus|sonnet|haiku)-5|fable|mythos)(?:$|[-._])/.test(String(model || ""))
+  );
+}
+
 function shouldSendAnthropicTemperature(model) {
   return !/^claude-(?:opus-4-[78]|(?:opus|sonnet|haiku)-5|fable|mythos)(?:$|[-._])/.test(String(model || ""));
 }
@@ -2289,6 +2313,7 @@ module.exports = {
   findPreviousReview,
   getLocalPrDiffBundle,
   shouldSendAnthropicTemperature,
+  modelThinksByDefault,
   openAIModelCapabilities,
   shouldSendOpenAIOption,
   providerErrorSummary,

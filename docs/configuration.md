@@ -182,6 +182,17 @@ REVIEWBOT_MAX_JOBS_PER_DELIVERY=12
 Leave `REVIEWBOT_REVIEW_LANES` empty to create one lane from `REVIEW_PROVIDER`
 and `REVIEW_MODEL`, or from the provider default variables above.
 
+`REVIEWBOT_OPT_IN_REVIEW_LANES` lists lanes that a repository may name in its
+`lanes` key but that no repository gets by default:
+
+```text
+REVIEWBOT_OPT_IN_REVIEW_LANES=anthropic:claude-opus-5-5
+```
+
+A repository without `lanes` keeps `REVIEWBOT_REVIEW_LANES` alone, so adding an
+opt-in lane adds no reviews anywhere until a repository names it. The model of
+an opt-in lane still needs a price row in the usage ledger.
+
 The default max-jobs cap is `12`, enough for the four default initial review
 kinds across two provider/model lanes, or for a one-lane specialist profile
 such as `6529-safe-app` with GLM swarm and responsiveness. Raise it
@@ -688,11 +699,23 @@ REVIEW_OVERSIZE_BEHAVIOR=skip
 REVIEW_POST_SKIP_COMMENT=true
 REVIEW_POST_FAILURE_COMMENT=true
 REVIEW_PROVIDER_TIMEOUT_MS=120000
+REVIEW_THINKING_MAX_OUTPUT_TOKENS=16000
+REVIEW_THINKING_PROVIDER_TIMEOUT_MS=360000
 REVIEW_TEMPERATURE=0
 ```
 
 The engine enforces hard maximums above these configurable values. Repository
 variables cannot make requests unbounded.
+
+Anthropic models of the Claude 5 generation, such as `claude-opus-5-5`, think
+unless told otherwise, and their thinking counts against `max_tokens`. For
+them the engine uses the larger of `REVIEW_MAX_OUTPUT_TOKENS` and
+`REVIEW_THINKING_MAX_OUTPUT_TOKENS`, and the larger of
+`REVIEW_PROVIDER_TIMEOUT_MS` and `REVIEW_THINKING_PROVIDER_TIMEOUT_MS`. The
+16000-token default is about five times the longest code-review output that
+`claude-opus-4-8` produced over the 60 days before it was set (3,233 tokens),
+which leaves room for thinking. Opus 4.7 and 4.8 think only when asked and keep
+the ordinary limits.
 
 `REVIEW_DRAFT_PR_MODE` controls the worker's final source check for draft PRs.
 The central `review-job.yml` sets it to `allow` because webhook admission has
