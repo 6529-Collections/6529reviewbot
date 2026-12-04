@@ -162,7 +162,7 @@ test("the example config in the docs parses", () => {
     fs.readFileSync(path.join(root, "templates/language-repository-config.yml"), "utf8"),
     "templates/language-repository-config.yml"
   );
-  assert.equal(template.language.writer, "v0.9.1");
+  assert.equal(template.language.writer, "v0.10.0");
 });
 
 test("comment commands can request the language kind", () => {
@@ -215,6 +215,11 @@ test("the bot's release record loads and answers calibration lookups", () => {
     languageJudge.findWriterRelease(record, "v0.9.1").commit,
     "002b388da5fdedd456a8c7e5cfcfc19305e1e752",
     "v0.9.1 is approved at its tagged commit"
+  );
+  assert.equal(
+    languageJudge.findWriterRelease(record, "v0.10.0").commit,
+    "cdf144d43dd35fa4be8c430338a9e923dc855efb",
+    "v0.10.0 is approved at its tagged commit"
   );
   assert.equal(languageJudge.findWriterRelease(record, "v9.9.9"), null);
 
@@ -855,6 +860,23 @@ test("calibration answers are scored and recorded", async () => {
     "technical 17 passages: mean distance 0.59, same side of 8 88%, passing kept 71% of 7, failing kept 100% of 10 NOT CALIBRATED"
   );
   assert.equal(entry.notes, "17 of 17 passages graded | c0123: agreed 8, given 6, other side of 8: why");
+  // 6529 Writer v0.10.0 prints a line under a voice with no truth control; it is a note, not the score.
+  const noControl = languageCalibration.calibrationEntryFromScore({
+    settings,
+    voice: "developer",
+    status: 0,
+    stdout: [
+      "18 of 18 passages graded",
+      "  developer    18 passages: mean distance 0.00, same side of 8 100%, passing kept 100% of 6, failing kept 100% of 12",
+      "              no truth control in this voice: the score does not show that the model grades an untrue statement 1",
+      "calibrated",
+    ].join("\n"),
+    stderr: "",
+    checkedOn: "2026-12-04",
+  });
+  assert.equal(noControl.result, "calibrated");
+  assert.match(noControl.score, /^developer 18 passages: mean distance 0\.00/);
+  assert.match(noControl.notes, /no truth control in this voice/);
   assert.match(
     languageCalibration.calibrationEntryFromScore({ settings, voice: "technical", status: 2, stdout: "", stderr: "judge score: line 3: not JSON", checkedOn: "x" }).error,
     /could not read the grades: judge score: line 3/

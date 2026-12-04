@@ -8,6 +8,8 @@ stabilized.
 
 ## Unreleased
 
+- Approved 6529 Writer v0.10.0 for the `language` kind, pinned to commit
+  `cdf144d`, and moved the example configs to it.
 - Approved 6529 Writer v0.9.1 for the `language` kind, pinned to commit
   `002b388`, and moved the example configs to it.
 - Added the advisory `language` review kind. It grades the text files a pull
