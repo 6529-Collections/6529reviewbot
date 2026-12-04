@@ -8,6 +8,15 @@ stabilized.
 
 ## Unreleased
 
+- Added opt-in review lanes: `REVIEWBOT_OPT_IN_REVIEW_LANES` lists lanes a
+  repository may name in its `lanes` key that no repository gets by default,
+  so production can offer `anthropic:claude-opus-5-5` for code review without
+  adding a second review to repositories that name no lanes. Models that think
+  by default (the Claude 5 generation) now get the larger of
+  `REVIEW_MAX_OUTPUT_TOKENS` and `REVIEW_THINKING_MAX_OUTPUT_TOKENS` (default
+  16000) and a 360-second provider timeout. The repository-config docs now say
+  that a repository whose named lanes are all disallowed falls back to the
+  central lanes, which is what the code does.
 - Approved 6529 Writer v0.10.1 for the `language` kind, pinned to commit
   `e31763d`, and moved the example configs to it. Its calibration prompts
   match v0.10.0 apart from the version number in every voice but curatorial,

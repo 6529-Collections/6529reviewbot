@@ -105,9 +105,12 @@ Central `REVIEWBOT_REVIEW_LANES` and repository `lanes` do not change it, and
 the worker ignores a dispatched provider or model for it. Changing that model
 is a code change, an App image deploy and a new calibration run.
 
-Repository config may specify `lanes`, but those lanes are intersected with
-central `REVIEWBOT_REVIEW_LANES`. A target repo can opt into fewer allowed
-lanes; it cannot introduce a new provider or model by editing repo config.
+Repository config may specify `lanes`, but only lanes that central
+`REVIEWBOT_REVIEW_LANES` or `REVIEWBOT_OPT_IN_REVIEW_LANES` allows are kept. A
+target repo can choose among allowed lanes, including opt-in lanes that no repo
+gets by default; it cannot introduce a new provider or model by editing repo
+config. A repo whose named lanes are all disallowed falls back to the central
+default lanes.
 
 ## Fanout Limit
 

@@ -175,8 +175,22 @@ lanes:
   - anthropic:claude-opus-4-8
 ```
 
-The App intersects these lanes with central `REVIEWBOT_REVIEW_LANES`. If the
-intersection is empty, no jobs are queued.
+The App keeps the lanes that central `REVIEWBOT_REVIEW_LANES` or
+`REVIEWBOT_OPT_IN_REVIEW_LANES` allows and drops the rest. If none is allowed,
+the review kinds run on the central `REVIEWBOT_REVIEW_LANES`.
+
+An opt-in lane runs only for a repository that names it. To move a
+repository's code review to Claude Opus 5.5, when the central policy allows it
+as an opt-in lane:
+
+```text
+lanes:
+  - provider: anthropic
+    model: claude-opus-5-5
+```
+
+Name both lanes to get two reviews per kind, one from each model. The
+`language` and `glm-swarm` kinds keep their fixed lanes whatever `lanes` says.
 
 `limits.maxJobsPerDelivery` is merged by taking the lower value between central
 policy and repo config.

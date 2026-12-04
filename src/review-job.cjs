@@ -33,6 +33,7 @@ const GITHUB_ACTIONS_REVIEW_LANE = Object.freeze({
 function reviewJobPolicyFromEnv(env = process.env) {
   return {
     lanes: parseReviewLanes(env.REVIEWBOT_REVIEW_LANES || "", env),
+    optInLanes: parseOptInReviewLanes(env.REVIEWBOT_OPT_IN_REVIEW_LANES || "", env),
     maxJobsPerDelivery: positiveIntEnv(
       env.REVIEWBOT_MAX_JOBS_PER_DELIVERY,
       DEFAULT_MAX_JOBS_PER_DELIVERY,
@@ -52,6 +53,22 @@ function parseReviewLanes(value, env = process.env) {
     : [defaultReviewLane(env)];
 
   return dedupeLanes(lanes);
+}
+
+// Lanes a repository may name in its `lanes` key that no repository gets by default. A repository
+// without `lanes` keeps REVIEWBOT_REVIEW_LANES alone, so adding an opt-in lane adds no reviews.
+function parseOptInReviewLanes(value, env = process.env) {
+  const raw = String(value || "").trim();
+  if (!raw) {
+    return [];
+  }
+  return dedupeLanes(
+    raw
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean)
+      .map((item) => parseReviewLane(item, env))
+  );
 }
 
 function defaultReviewLane(env) {
@@ -396,6 +413,7 @@ module.exports = {
   createReviewJobs,
   eventForReviewJob,
   lanesForReviewKind,
+  parseOptInReviewLanes,
   parseReviewLanes,
   publicReviewJobSummary,
   reviewJobPolicyFromEnv,

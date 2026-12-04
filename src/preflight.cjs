@@ -107,6 +107,7 @@ function runPreflight(options = {}) {
     state.reviewJobPolicy = policy;
     return {
       lanes: policy.lanes.map((lane) => `${lane.provider}:${lane.model}`),
+      optInLanes: (policy.optInLanes || []).map((lane) => `${lane.provider}:${lane.model}`),
       maxJobsPerDelivery: policy.maxJobsPerDelivery,
     };
   });
@@ -247,7 +248,9 @@ function runPreflight(options = {}) {
 
   check(result, "provider_keys", () => {
     const policy = state.reviewJobPolicy || reviewJobPolicyFromEnv(env);
-    const providers = [...new Set(policy.lanes.map((lane) => lane.provider))];
+    const providers = [
+      ...new Set([...policy.lanes, ...(policy.optInLanes || [])].map((lane) => lane.provider)),
+    ];
     const missing = providers
       .filter((provider) => shouldRequireProviderKey(provider, state.workerPolicy, result.profile))
       .map((provider) => PROVIDER_KEYS[provider])

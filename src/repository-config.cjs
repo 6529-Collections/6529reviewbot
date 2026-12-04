@@ -315,7 +315,10 @@ function mergeRepositoryJobPolicy(basePolicy, config = defaultRepositoryConfig()
     return { ...basePolicy, maxJobsPerDelivery };
   }
 
-  const allowed = new Set((basePolicy.lanes || []).map(laneKey));
+  // A repository may name a default lane or an opt-in lane; it cannot add any other.
+  const allowed = new Set(
+    [...(basePolicy.lanes || []), ...(basePolicy.optInLanes || [])].map(laneKey)
+  );
   return {
     ...basePolicy,
     maxJobsPerDelivery,
