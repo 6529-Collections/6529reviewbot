@@ -15,6 +15,15 @@ const GLM_SWARM_REVIEW_LANE = Object.freeze({
   model: "z-ai/glm-5.2",
   lane: "openrouter:z-ai-glm-5.2",
 });
+// The language kind grades text with 6529 Writer's judge. Its model must be calibrated against the
+// judge's calibration set, so it runs on this one lane, whatever REVIEWBOT_REVIEW_LANES and a
+// repository's `lanes` say. Changing it needs a new calibration record (config/language-judge.json).
+const LANGUAGE_REVIEW_KIND = "language";
+const LANGUAGE_REVIEW_LANE = Object.freeze({
+  provider: "anthropic",
+  model: "claude-opus-5-5",
+  lane: "anthropic:claude-opus-5-5",
+});
 const GITHUB_ACTIONS_REVIEW_LANE = Object.freeze({
   provider: "github",
   model: "actions-ubuntu-latest",
@@ -170,6 +179,9 @@ function lanesForReviewKind(reviewKind, lanes) {
   if (reviewKind === GLM_SWARM_REVIEW_KIND) {
     return [GLM_SWARM_REVIEW_LANE];
   }
+  if (reviewKind === LANGUAGE_REVIEW_KIND) {
+    return [LANGUAGE_REVIEW_LANE];
+  }
   if (reviewKind === RESPONSIVENESS_REVIEW_KIND) {
     return [GITHUB_ACTIONS_REVIEW_LANE];
   }
@@ -179,6 +191,9 @@ function lanesForReviewKind(reviewKind, lanes) {
 function normalizeReviewLaneForKind(reviewKind, lane) {
   if (reviewKind === GLM_SWARM_REVIEW_KIND) {
     return { ...GLM_SWARM_REVIEW_LANE };
+  }
+  if (reviewKind === LANGUAGE_REVIEW_KIND) {
+    return { ...LANGUAGE_REVIEW_LANE };
   }
   if (reviewKind === RESPONSIVENESS_REVIEW_KIND) {
     return { ...GITHUB_ACTIONS_REVIEW_LANE };
@@ -372,6 +387,8 @@ module.exports = {
   GLM_SWARM_REVIEW_KIND,
   GLM_SWARM_REVIEW_LANE,
   GITHUB_ACTIONS_REVIEW_LANE,
+  LANGUAGE_REVIEW_KIND,
+  LANGUAGE_REVIEW_LANE,
   PROVIDERS,
   RESPONSIVENESS_REVIEW_KIND,
   attachBudgetToReviewJob,

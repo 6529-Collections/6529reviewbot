@@ -15,6 +15,7 @@ const path = require("path");
 const { safeErrorLine } = require("./diagnostics.cjs");
 const reviewBot = require("./review-bot.cjs");
 const { PROVIDERS } = require("./model-catalog.cjs");
+const { LANGUAGE_REVIEW_LANE } = require("./review-job.cjs");
 const {
   DEFAULT_LANGUAGE_JUDGE_RECORD_PATH,
   LANGUAGE_VOICES,
@@ -32,8 +33,8 @@ calibration entry per voice.
 
 Options:
   --writer TAG          approved release in config/language-judge.json, such as v0.9.0
-  --provider PROVIDER   ${PROVIDERS.join(", ")} (default: REVIEW_PROVIDER)
-  --model MODEL         model ID as the review lanes name it (default: REVIEW_MODEL)
+  --provider PROVIDER   ${PROVIDERS.join(", ")} (default: the language lane, ${LANGUAGE_REVIEW_LANE.provider})
+  --model MODEL         model ID (default: the language lane, ${LANGUAGE_REVIEW_LANE.model})
   --voice VOICES        comma-separated voices, or "all": ${LANGUAGE_VOICES.join(", ")}
   --write               record the entries in config/language-judge.json
   --answers-dir DIR     also save each prompt, raw answer, grades file and score output in DIR
@@ -168,11 +169,12 @@ async function runLanguageCalibration(options = {}) {
 }
 
 function calibrationSettings(args, env) {
-  const provider = String(args.provider || env.REVIEW_PROVIDER || "").toLowerCase();
+  // The default is the language lane, the model the review job grades with.
+  const provider = String(args.provider || LANGUAGE_REVIEW_LANE.provider).toLowerCase();
   if (!PROVIDERS.includes(provider)) {
     throw new Error(`--provider must be one of: ${PROVIDERS.join(", ")}.`);
   }
-  const model = String(args.model || env.REVIEW_MODEL || "").trim();
+  const model = String(args.model || (args.provider ? "" : LANGUAGE_REVIEW_LANE.model)).trim();
   if (!model) {
     throw new Error("--model is required.");
   }

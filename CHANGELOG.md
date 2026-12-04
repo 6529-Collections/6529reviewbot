@@ -8,6 +8,13 @@ stabilized.
 
 ## Unreleased
 
+- Gave the `language` kind its own fixed lane, `anthropic:claude-opus-5-5`,
+  the way `glm-swarm` has one; central and repository lanes no longer choose
+  its model. Recorded that model's calibration at 6529 Writer v0.10.0. It is
+  calibrated in the technical, solidity and interface voices and grades every
+  truth control 1. Raised the kind's default output budget to 16000 tokens for
+  the model's thinking, and stopped sending `temperature` to the Claude 5
+  generation, which rejects it.
 - Approved 6529 Writer v0.10.0 for the `language` kind, pinned to commit
   `cdf144d`, and moved the example configs to it.
 - Approved 6529 Writer v0.9.1 for the `language` kind, pinned to commit

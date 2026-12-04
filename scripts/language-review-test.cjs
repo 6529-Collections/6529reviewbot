@@ -710,6 +710,69 @@ test("marker fields a kind adds cannot replace the common ones", () => {
   assert.deepEqual(history[0].texts, { "docs/a-->b.md": 6 });
 });
 
+test("the language kind runs on its fixed lane, whatever the central and repository lanes say", () => {
+  const reviewJob = require("../src/review-job.cjs");
+  assert.deepEqual({ ...reviewJob.LANGUAGE_REVIEW_LANE }, {
+    provider: "anthropic",
+    model: "claude-opus-5-5",
+    lane: "anthropic:claude-opus-5-5",
+  });
+  const event = {
+    shouldEnqueue: true,
+    reviewKinds: ["general", "language"],
+    repository: { fullName: "6529-Collections/example" },
+    prNumber: 9,
+    headSha: HEAD,
+  };
+  const jobs = reviewJob.createReviewJobs(event, {}, {
+    lanes: reviewJob.parseReviewLanes("anthropic:claude-opus-4-8,openai:gpt-5.5"),
+    maxJobsPerDelivery: 12,
+  });
+  assert.deepEqual(
+    jobs.map((job) => `${job.reviewKind} ${job.provider}/${job.model} ${job.lane}`),
+    [
+      "general anthropic/claude-opus-4-8 anthropic:claude-opus-4-8",
+      "general openai/gpt-5.5 openai:gpt-5.5",
+      "language anthropic/claude-opus-5-5 anthropic:claude-opus-5-5",
+    ]
+  );
+  const repoNarrowed = repositoryConfig.mergeRepositoryJobPolicy(
+    { maxJobsPerDelivery: 12, lanes: reviewJob.parseReviewLanes("anthropic:claude-opus-4-8") },
+    repositoryConfig.parseRepositoryConfigText(
+      "version: 1\nlanes:\n  - provider: anthropic\n    model: claude-opus-4-8\n",
+      ".github/6529bot.yml"
+    )
+  );
+  const narrowed = reviewJob.createReviewJobs({ ...event, reviewKinds: ["language"] }, {}, repoNarrowed);
+  assert.equal(narrowed[0].model, "claude-opus-5-5", "repository lanes do not move the language kind");
+
+  // The worker grades with the lane's model even when a dispatch names another one.
+  const settings = withEnv(
+    {
+      GH_REPO: "6529-Collections/example",
+      PR_NUMBER: "9",
+      REVIEW_PROVIDER: "openai",
+      REVIEW_MODEL: "gpt-5.5",
+      REVIEW_LANGUAGE_MAX_OUTPUT_TOKENS: "",
+    },
+    () => languageReview.readSettings({}, process.env)
+  );
+  assert.equal(settings.provider, "anthropic");
+  assert.equal(settings.model, "claude-opus-5-5");
+  assert.equal(settings.maxOutputTokens, 16000, "room for the lane model's thinking");
+  assert.equal(reviewBot.reviewLane(settings), "anthropic:claude-opus-5-5");
+
+  // Claude Opus 5.5 rejects temperature; older models that accept it keep it.
+  for (const model of ["claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2", "claude-mythos-5-2", "claude-opus-4-8", "claude-opus-4-7"]) {
+    assert.equal(reviewBot.shouldSendAnthropicTemperature(model), false, model);
+  }
+  for (const model of ["claude-opus-4-6", "claude-sonnet-4-6", "claude-haiku-4-5", "claude-opus-50"]) {
+    assert.equal(reviewBot.shouldSendAnthropicTemperature(model), true, model);
+  }
+  const catalog = JSON.parse(fs.readFileSync(path.join(root, "config/model-catalog.json"), "utf8"));
+  assert(catalog.providers.anthropic.models["claude-opus-5-5"], "the lane's model is in the model catalog");
+});
+
 test("the generic review runner refuses the language kind", async () => {
   await assert.rejects(() => reviewBot.main("language"), /language-review\.cjs/);
 });
@@ -958,6 +1021,28 @@ test("calibration answers are scored and recorded", async () => {
     assert.equal(scored, false);
     assert.equal(fs.readFileSync(recordPath, "utf8"), before, "nothing is written");
     assert(fs.existsSync(path.join(answersDir, "v0.9.0-anthropic-m2-editorial.answer.txt")));
+
+    // Without --provider and --model the helper calibrates the language lane's model.
+    let calledWith = null;
+    const lane = await languageCalibration.runLanguageCalibration({
+      args: { writer: "v0.9.0", voice: "developer" },
+      env: { REVIEW_PROVIDER: "openai", REVIEW_MODEL: "gpt-5.5" },
+      recordPath,
+      prepareWriter: () => ({ dir, srcDir: path.join(dir, "src") }),
+      runWriter: (_settings, _writer, args) =>
+        args[1] === "score"
+          ? { status: 0, stdout: "  developer    1 passages: mean distance 0.00\ncalibrated\n", stderr: "" }
+          : "calibration prompt",
+      callModel: async (callSettings) => {
+        calledWith = callSettings;
+        return { text: '{"id": "c1", "grade": 7}', usage: reviewBot.emptyUsage() };
+      },
+      today: () => "2026-12-04",
+      log: () => {},
+    });
+    assert.equal(calledWith.provider, "anthropic");
+    assert.equal(calledWith.model, "claude-opus-5-5");
+    assert.equal(lane.summary.model, "claude-opus-5-5");
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

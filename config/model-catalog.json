@@ -9,6 +9,10 @@
         "claude-opus-4-8": {
           "status": "default",
           "notes": "Default Anthropic lane requested for 6529bot. Update this catalog when the default model changes."
+        },
+        "claude-opus-5-5": {
+          "status": "available",
+          "notes": "Fixed lane of the language review kind (src/review-job.cjs LANGUAGE_REVIEW_LANE); its calibration results are in config/language-judge.json."
         }
       }
     },

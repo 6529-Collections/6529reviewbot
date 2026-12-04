@@ -1588,8 +1588,10 @@ async function callAnthropic(settings, prompt) {
   };
 }
 
+// Claude Opus 4.7 and 4.8, and the Claude 5 generation (Opus, Sonnet and Haiku 5.x, Fable and
+// Mythos), reject non-default sampling parameters with a 400, so temperature is left out for them.
 function shouldSendAnthropicTemperature(model) {
-  return !/^claude-opus-4-[78](?:$|[-._])/.test(String(model || ""));
+  return !/^claude-(?:opus-4-[78]|(?:opus|sonnet|haiku)-5|fable|mythos)(?:$|[-._])/.test(String(model || ""));
 }
 
 async function callOpenAI(settings, prompt) {
