@@ -65,7 +65,7 @@ reviewKinds:
   followup: [followup, language]
 
 language:
-  writer: v0.10.0
+  writer: v0.10.1
   voice: technical
   voices:
     "AGENTS.md": developer
@@ -112,7 +112,7 @@ code included.
 
 | Key | Value | Default |
 | --- | --- | --- |
-| `writer` | A 6529 Writer release tag, such as `v0.10.0`. It must be approved in `config/language-judge.json` for a pass to run. | required |
+| `writer` | A 6529 Writer release tag, such as `v0.10.1`. It must be approved in `config/language-judge.json` for a pass to run. | required |
 | `voice` | The voice of a selected file that no `voices` pattern matches. | required |
 | `voices` | Path pattern to voice. The first pattern that matches, in file order, wins. | none |
 | `include` | Path patterns of the files to grade. | `["**/*.md"]` |
@@ -131,7 +131,7 @@ The voices are the six that 6529 Writer defines:
 | `curatorial` | labels, object entries, essays and captions of the 6529 Network Museum |
 
 The voice pages of the pinned release set the rules for each voice:
-[the voice pages at v0.10.0](https://github.com/6529-Collections/6529-writer/tree/v0.10.0/guide/voices).
+[the voice pages at v0.10.1](https://github.com/6529-Collections/6529-writer/tree/v0.10.1/guide/voices).
 
 Path patterns follow 6529 Writer's config rules: `*` matches within one
 folder, `**` across folders, `?` one character, and a pattern that ends in `/`
@@ -215,7 +215,7 @@ repository or 6529 Writer, for these reasons:
 Run the calibration helper with the provider key in the environment:
 
 ```bash
-npm run language:calibration -- --writer v0.10.0 --voice all --write --answers-dir tmp/language-calibration
+npm run language:calibration -- --writer v0.10.1 --voice all --write --answers-dir tmp/language-calibration
 ```
 
 The helper calibrates the language lane's model unless `--provider` and
@@ -235,6 +235,14 @@ the record change.
 Run the helper again when the lane's model or the pinned release changes. A
 result belongs to one release: a new release starts with no results, even when
 its calibration set is unchanged.
+
+One exception keeps a voice from being re-run only to try for a different
+result: when a new release's `judge calibration --voice VOICE` prompt is
+identical to the previous release's, apart from the release's version number,
+the previous result may be copied to the new release. The copy keeps its
+`checkedOn` date and its `score` line, and says in `notes` which release it
+came from and that the prompt was compared. A voice whose prompt changed is
+calibrated again.
 
 ### Uncalibrated Voices
 
@@ -353,7 +361,9 @@ The `review-job.yml` worker runs on `ubuntu-latest`, whose Python 3 runs
    `git ls-remote https://github.com/6529-Collections/6529-writer.git refs/tags/<tag>^{}`.
 2. Add an entry to `releases` in `config/language-judge.json` with `tag`,
    `commit` and `approvedOn`.
-3. Run the calibration helper for the language lane's model in every voice.
+3. Run the calibration helper for the language lane's model in every voice,
+   or copy a voice's result when its calibration prompt is unchanged (see
+   [Add A Calibration Result](#add-a-calibration-result)).
 4. Open a pull request. After it merges, repositories can pin the new tag.
 
 ## Rollout Order

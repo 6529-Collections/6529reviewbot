@@ -162,7 +162,7 @@ test("the example config in the docs parses", () => {
     fs.readFileSync(path.join(root, "templates/language-repository-config.yml"), "utf8"),
     "templates/language-repository-config.yml"
   );
-  assert.equal(template.language.writer, "v0.10.0");
+  assert.equal(template.language.writer, "v0.10.1");
 });
 
 test("comment commands can request the language kind", () => {
@@ -221,6 +221,11 @@ test("the bot's release record loads and answers calibration lookups", () => {
     "cdf144d43dd35fa4be8c430338a9e923dc855efb",
     "v0.10.0 is approved at its tagged commit"
   );
+  const v0101 = languageJudge.findWriterRelease(record, "v0.10.1");
+  assert.equal(v0101.commit, "e31763d8643fd59eba32a4148096dd7ca75bcaf7", "v0.10.1 is approved at its tagged commit");
+  for (const entry of v0101.calibration.filter((item) => item.voice !== "curatorial")) {
+    assert.match(entry.notes, /^Copied from v0\.10\.0 /, "an unchanged voice's result is marked as a copy");
+  }
   assert.equal(languageJudge.findWriterRelease(record, "v9.9.9"), null);
 
   const withResults = languageJudge.normalizeLanguageJudgeRecord(
