@@ -1,7 +1,9 @@
 # Replay fixture for the App path: this repository's review config with the App
 # enabled. The repository's own .github/6529bot.yml sets enabled: false because
-# .github/workflows/self-review.yml reviews its pull requests; the webhook replay
-# and self-dogfood replay checks use this copy instead.
+# .github/workflows/self-review.yml reviews its pull requests. The webhook replay
+# and self-dogfood replay checks, and the release check's dogfood target run, use
+# this copy; check-self-dogfood-replay.cjs fails if it differs from
+# .github/6529bot.yml in anything but enabled. A fixture only: not a config to copy.
 version: 1
 enabled: true
 

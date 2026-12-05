@@ -14,6 +14,7 @@ const repoConfigTemplates = [
   "templates/dogfood-command-only-config.yml",
   "templates/dogfood-repository-config.yml",
   "templates/repository-config.yml",
+  "templates/self-dogfood-repository-config.yml",
 ];
 const operatorWorkspaceDir = fs.mkdtempSync(path.join(os.tmpdir(), "6529-release-check-workspace-"));
 
