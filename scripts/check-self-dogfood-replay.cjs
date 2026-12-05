@@ -8,7 +8,7 @@ const path = require("path");
 const replayWebhook = require("../bin/replay-webhook.cjs");
 
 const repoRoot = path.resolve(__dirname, "..");
-const repositoryConfigPath = ".github/6529bot.yml";
+const repositoryConfigPath = "templates/self-dogfood-repository-config.yml";
 const expectedInitialReviewKinds = [
   "general",
   "wcag",

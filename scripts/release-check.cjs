@@ -110,7 +110,7 @@ runNode("bin/operator-workspace.cjs", ["--dir", operatorWorkspaceDir, "--quiet"]
 runNode("bin/release-notes-draft.cjs", ["--json", "--quiet"]);
 runNode("bin/dogfood-target.cjs", [
   "--repository-config",
-  ".github/6529bot.yml",
+  "templates/self-dogfood-repository-config.yml",
   "--mode",
   "auto",
   "--require-ready",
