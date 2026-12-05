@@ -10,14 +10,13 @@ const { parseRepositoryConfigText } = require("../src/repository-config.cjs");
 
 const repoRoot = path.resolve(__dirname, "..");
 const repositoryConfigPath = "templates/self-dogfood-repository-config.yml";
-const expectedInitialReviewKinds = [
-  "general",
-  "wcag",
-  "i18n",
-  "security",
-  "responsiveness",
-  "glm-swarm",
-];
+// The fixture is the one place that lists the initial kinds; checkFixtureMatchesLiveConfig keeps it
+// equal to .github/6529bot.yml, and the replay must carry the same kinds through the App pipeline.
+const expectedInitialReviewKinds = parseRepositoryConfigText(
+  fs.readFileSync(path.join(repoRoot, repositoryConfigPath), "utf8"),
+  repositoryConfigPath
+).reviewKinds.initial;
+assert(expectedInitialReviewKinds.length > 0, `${repositoryConfigPath} must list initial review kinds`);
 const commandMatrix = [
   { body: "/6529bot", reviewKinds: ["general"] },
   { body: "/6529bot review", reviewKinds: ["general"] },
