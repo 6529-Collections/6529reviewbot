@@ -14,6 +14,7 @@ const repoConfigTemplates = [
   "templates/dogfood-command-only-config.yml",
   "templates/dogfood-repository-config.yml",
   "templates/repository-config.yml",
+  "templates/self-dogfood-repository-config.yml",
 ];
 const operatorWorkspaceDir = fs.mkdtempSync(path.join(os.tmpdir(), "6529-release-check-workspace-"));
 
@@ -110,7 +111,7 @@ runNode("bin/operator-workspace.cjs", ["--dir", operatorWorkspaceDir, "--quiet"]
 runNode("bin/release-notes-draft.cjs", ["--json", "--quiet"]);
 runNode("bin/dogfood-target.cjs", [
   "--repository-config",
-  ".github/6529bot.yml",
+  "templates/self-dogfood-repository-config.yml",
   "--mode",
   "auto",
   "--require-ready",

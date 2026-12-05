@@ -1,5 +1,8 @@
 version: 1
-enabled: true
+# The central App does not review this repository: .github/workflows/self-review.yml
+# does, and it does not read this file. With the App enabled too, each review kind
+# ran twice. The rest of the file stays valid for checks and as an example.
+enabled: false
 
 reviewKinds:
   allowed: [general, followup, wcag, i18n, security, deploy-actions, auth-api, db-lambda, media-external, stream-contracts, safe-write, release-deploy, privacy-evidence, signer-ux, glm-swarm, responsiveness]

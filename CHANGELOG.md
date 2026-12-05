@@ -8,6 +8,10 @@ stabilized.
 
 ## Unreleased
 
+- Set `enabled: false` in this repository's `.github/6529bot.yml`, so only
+  `self-review.yml` reviews its pull requests. Since the December 4 image knows
+  every kind the file lists, the App had been reviewing them too, so each kind
+  ran twice and the slower run failed its marker check.
 - Approved 6529 Writer v0.10.2 for the `language` kind, pinned to commit
   `c4367d5`, and moved the example configs to it. Its calibration prompts
   match v0.10.1 apart from the version number in every voice but curatorial,

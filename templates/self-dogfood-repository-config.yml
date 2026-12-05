@@ -1,0 +1,50 @@
+# Replay fixture for the App path: this repository's review config with the App
+# enabled. The repository's own .github/6529bot.yml sets enabled: false because
+# .github/workflows/self-review.yml reviews its pull requests. The webhook replay
+# and self-dogfood replay checks, and the release check's dogfood target run, use
+# this copy; check-self-dogfood-replay.cjs fails if it differs from
+# .github/6529bot.yml in anything but enabled. A fixture only: not a config to copy.
+version: 1
+enabled: true
+
+reviewKinds:
+  allowed: [general, followup, wcag, i18n, security, deploy-actions, auth-api, db-lambda, media-external, stream-contracts, safe-write, release-deploy, privacy-evidence, signer-ux, glm-swarm, responsiveness]
+  initial: [general, wcag, i18n, security, responsiveness, glm-swarm]
+  followup: [followup]
+
+commands:
+  enabled: true
+
+limits:
+  maxJobsPerDelivery: 6
+
+admission:
+  publicRepoMode: trusted
+  privateRepoMode: open
+  draftPrMode: allow
+  trustedPermission: write
+  trustedUsers: []
+  trustedTeams: []
+  trustedOrganizations: []
+  denyUsers: []
+
+budget:
+  mode: enforce
+  defaultEstimatedCostUsd: 1
+  caps:
+    repo:
+      dailyUsd: 75
+      weeklyUsd: 525
+      monthlyUsd: 2250
+    requestor:
+      dailyUsd: 1000
+      weeklyUsd: 7000
+      monthlyUsd: 30000
+    pr:
+      dailyUsd: 100
+      weeklyUsd: 700
+      monthlyUsd: 3000
+    review_kind:
+      dailyUsd: 1000
+      weeklyUsd: 7000
+      monthlyUsd: 30000

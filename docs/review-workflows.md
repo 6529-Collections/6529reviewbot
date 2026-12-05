@@ -14,7 +14,9 @@ Maintainer comment triggers are documented in
 ## Self Review
 
 This repository reviews its own pull requests through GitHub Actions instead
-of the central App webhook. `.github/workflows/self-review.yml` triggers on
+of the central App webhook. Its `.github/6529bot.yml` sets `enabled: false`,
+so the App ignores every event here, comment commands included; the self-review
+workflow does not read that file. `.github/workflows/self-review.yml` triggers on
 pull request events, maintainer `/6529bot` comments, and manual dispatch.
 `bin/self-review-plan.cjs` plans review kinds and builds worker job payloads
 with the same `createReviewJobs` pipeline the App uses; each job then runs

@@ -6,9 +6,10 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 const replayWebhook = require("../bin/replay-webhook.cjs");
+const { parseRepositoryConfigText } = require("../src/repository-config.cjs");
 
 const repoRoot = path.resolve(__dirname, "..");
-const repositoryConfigPath = ".github/6529bot.yml";
+const repositoryConfigPath = "templates/self-dogfood-repository-config.yml";
 const expectedInitialReviewKinds = [
   "general",
   "wcag",
@@ -52,13 +53,14 @@ async function main() {
     expectedInitialReviewKinds
   );
 
+  checkFixtureMatchesLiveConfig();
   const checkedCommands = await checkCommandMatrix();
   const multiLaneJobs = await checkMultiLaneCommandFanout();
   await checkMaxFanoutGuard();
   await checkUntrustedCommandDenied();
 
   console.log(
-    `self dogfood replay ok (${checkedCommands} trusted command cases checked; ${multiLaneJobs} multi-lane jobs checked; max-fanout guard checked; untrusted command denied)`
+    `self dogfood replay ok (${checkedCommands} trusted command cases checked; ${multiLaneJobs} multi-lane jobs checked; max-fanout guard checked; untrusted command denied; live config disables the App and matches the fixture)`
   );
 }
 
@@ -80,6 +82,23 @@ async function checkCommandMatrix() {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
   return commandMatrix.length;
+}
+
+// This repository's own config must keep the App off, since self-review.yml reviews its pull
+// requests; with both on, each review kind runs twice. The fixture the replays use must stay the
+// same config with the App on, so the replays still test what this repository would run.
+function checkFixtureMatchesLiveConfig() {
+  const load = (file) =>
+    parseRepositoryConfigText(fs.readFileSync(path.join(repoRoot, file), "utf8"), file);
+  const live = load(".github/6529bot.yml");
+  const fixture = load(repositoryConfigPath);
+  assert.equal(live.enabled, false, ".github/6529bot.yml must keep enabled: false; self-review.yml reviews this repository");
+  assert.equal(fixture.enabled, true, `${repositoryConfigPath} must enable the App for the replays`);
+  assert.deepEqual(
+    { ...fixture, enabled: false },
+    live,
+    `${repositoryConfigPath} must match .github/6529bot.yml apart from enabled`
+  );
 }
 
 async function checkMultiLaneCommandFanout() {

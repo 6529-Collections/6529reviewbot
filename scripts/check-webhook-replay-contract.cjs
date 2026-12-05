@@ -89,7 +89,7 @@ async function checkDryRunReplay(findings) {
     deliveryId: "contract-dry-run",
     webhookSecret: "contract-webhook-secret",
     actorPermission: "write",
-    repositoryConfigPath: ".github/6529bot.yml",
+    repositoryConfigPath: "templates/self-dogfood-repository-config.yml",
     assumeEmptyBudget: true,
     estimatedCostUsd: 0.25,
   });
