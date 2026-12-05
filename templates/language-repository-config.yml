@@ -11,7 +11,7 @@ reviewKinds:
   followup: [followup, language]
 
 language:
-  writer: v0.10.1
+  writer: v0.10.2
   voice: technical
   voices:
     "AGENTS.md": developer

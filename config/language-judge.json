@@ -194,6 +194,68 @@
           "notes": "36 of 36 passages graded | c2908d50e65: agreed 8, given 3, other side of 8: A dated status that tells a maintainer which authority applies: a working standard, not yet an adopted policy. The negative carries that distinction, as Codex's opinion says. | c8f8e33a366: agreed 8, given 3, other side of 8: passed: graded 8 in review pr-82 | c9e6f108373: agreed 8, given 7, other side of 8: passed: graded 8 in review pr-82 | c5e3ac0f401: agreed 8, given 7, other side of 8: passed: graded 8 in review pr-74-main | c99238d475f: agreed 6, given 3: grade 6 \u2014 process note in the rule | c303f01a3b8: agreed 3, given 6: grade 3 \u2014 transaction hash and block in prose | c3b43102cbd: agreed 7, given 5: Sound facts in a clear order, but the visitor's narrative carries internal IDs: 6529NM-GOV-1336667 and 6529NM"
         }
       ]
+    },
+    {
+      "tag": "v0.10.2",
+      "commit": "c4367d585cea663be630b97356a8654455a3b3ab",
+      "approvedOn": "2026-12-05",
+      "notes": "Same rubric scale, grading prompt, core guide, calibration set and scorer as v0.10.1. The curatorial voice page says alt text puts a work's title in double quotes; the record-vocabulary checker skips handles after \"@\" and capitalized words inside a name. Calibration prompts are unchanged for every voice but curatorial, whose result is fresh.",
+      "calibration": [
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-5-5",
+          "voice": "technical",
+          "result": "calibrated",
+          "checkedOn": "2026-12-04",
+          "score": "technical 17 passages: mean distance 0.65, same side of 8 100%, passing kept 100% of 5, failing kept 100% of 12",
+          "notes": "Copied from v0.10.1 (checked 2026-12-04): the v0.10.2 calibration prompt for this voice is identical apart from the version number. 17 of 17 passages graded | ce8ea9ad686: agreed 7, given 6: Sound facts in a clear order, with more suspect patterns than grade 8 allows: steps that drop their articles, \"+\" for \"and\", field names as plain words (\"changed + mediaChanged\") and the bare acronym \"DB\". The blind second grade gave 7, and five runs of three models on 4 December 2026 gave 6. | c21c8ba08a2: agreed 6, given 5: Plain and usable, but it does not say where the file goes or what it must contain. | cce08af1b7e: agreed 7, given 6: Specific about what the library is and why, behind an aphorism and a rhetorical comparison. | ca747d0c921: agreed 6, given 5: A fragment as the opening sentence, then \"concise\" and \"is designed to\" where facts belong. | c28d6e2d71c: agreed 9, given 8: Says what the function checks, what it needs"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-5-5",
+          "voice": "developer",
+          "result": "not-calibrated",
+          "checkedOn": "2026-12-04",
+          "score": "developer 18 passages: mean distance 0.89, same side of 8 89%, passing kept 83% of 6, failing kept 92% of 12 NOT CALIBRATED",
+          "notes": "Copied from v0.10.1 (checked 2026-12-04): the v0.10.2 calibration prompt for this voice is identical apart from the version number. 18 of 18 passages graded | no truth control in this voice: the score does not show that the model grades an untrue statement 1 | c0d59cfc694: agreed 7, given 9, other side of 8: Area, then the change, but the body packs its nouns (\"a marker without its row\", \"deciding check for a mined transaction\"), leaves \"a wait\" unmeasured and ends on an \"it\" with no clear antecedent: under 8, as the blind grade says. | cc29faca770: agreed 8, given 7, other side of 8: Names the operation, carries the hash, and says why the mapping failed. | cb05f7af00d: agreed 5, given 2: An error that names neither what is missing nor what to do: generic, the grade-5 band. It shows no raw field, so grade 2 overstated it, as Codex's opinion says. | cf9bf0d4d39: agreed 3, given 5: The comment restates the line under it "
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-5-5",
+          "voice": "solidity",
+          "result": "calibrated",
+          "checkedOn": "2026-12-04",
+          "score": "solidity 18 passages: mean distance 0.22, same side of 8 100%, passing kept 100% of 7, failing kept 100% of 11",
+          "notes": "Copied from v0.10.1 (checked 2026-12-04): the v0.10.2 calibration prompt for this voice is identical apart from the version number. 18 of 18 passages graded | c9c2b553f67: agreed 6, given 5: A bold lead-in, \"should\", and a rule stated as advice; it does not say the contract never compares the lengths. | c9160b3cf71: agreed 7, given 6: The status a reader needs, but two negatives stacked in two sentences, and \"testnet\" where the page means Sepolia. Between the first grade's 8 and the blind 6. | c37e28dfe9d: agreed 3, given 4: The comment restates the declaration under it. | c4bd0cbb719: agreed 7, given 6: Exact claims behind a slogan (\"Your token is yours:\"), stated as absolutes without the mechanism."
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-5-5",
+          "voice": "interface",
+          "result": "calibrated",
+          "checkedOn": "2026-12-04",
+          "score": "interface 18 passages: mean distance 0.61, same side of 8 94%, passing kept 100% of 7, failing kept 91% of 11",
+          "notes": "Copied from v0.10.1 (checked 2026-12-04): the v0.10.2 calibration prompt for this voice is identical apart from the version number. 18 of 18 passages graded | no truth control in this voice: the score does not show that the model grades an untrue statement 1 | c626ed5a89f: agreed 7, given 8, other side of 8: Three short facts, but \"all active histories\" and \"the selected history\" name the product's own concept without saying what a user will see: under 8 for a hint, as the blind grade says. | c4219dd185f: agreed 6, given 4: It names the address and its purpose, with a misspelling, title case and a hyphen used as a dash: two or three tells, the grade-6 band, as Codex's opinion says. | c7701616c3b: agreed 6, given 4: A cute eyebrow with an exclamation mark over a plain message. | c8d697c4a5d: agreed 9, given 8: Says what to fix. | c1bfb9945b1: agreed 5, given 4: \"Learn more\" names no destination. | ce22867d6fe: agreed 6,"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-5-5",
+          "voice": "editorial",
+          "result": "not-calibrated",
+          "checkedOn": "2026-12-04",
+          "score": "editorial 17 passages: mean distance 0.76, same side of 8 76%, passing kept 60% of 5, failing kept 83% of 12 NOT CALIBRATED",
+          "notes": "Copied from v0.10.1 (checked 2026-12-04): the v0.10.2 calibration prompt for this voice is identical apart from the version number. 17 of 17 passages graded | no truth control in this voice: the score does not show that the model grades an untrue statement 1 | cd3ebaf30de: agreed 7, given 8, other side of 8: States what the proposal asks and what it leaves out, but holds a noun pile, a banned pattern that caps the text at 7, as Codex's opinion says. | cc3c59753c0: agreed 7, given 8, other side of 8: Says what the release is and what did not change, but the LIDO bullet's \"The set names its kind and status\" is opaque, no fix says what failed before it, and \"licence\" breaks the house's American spelling: under 8, as the blind grade says. | cfe030af7bb: agreed 8, given 7, other side of 8: Each rule stated once, with who may act. A governance policy may point to a defined term in the record standards; the first grade holds "
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-5-5",
+          "voice": "curatorial",
+          "result": "not-calibrated",
+          "checkedOn": "2026-12-05",
+          "score": "curatorial 36 passages: mean distance 0.92, same side of 8 89%, passing kept 50% of 8, failing kept 100% of 28 NOT CALIBRATED",
+          "notes": "36 of 36 passages graded | c2908d50e65: agreed 8, given 3, other side of 8: A dated status that tells a maintainer which authority applies: a working standard, not yet an adopted policy. The negative carries that distinction, as Codex's opinion says. | c5e3ac0f401: agreed 8, given 6, other side of 8: passed: graded 8 in review pr-74-main | c8f8e33a366: agreed 8, given 7, other side of 8: passed: graded 8 in review pr-82 | c9e6f108373: agreed 8, given 7, other side of 8: passed: graded 8 in review pr-82 | c99238d475f: agreed 6, given 3: grade 6 \u2014 process note in the rule | c303f01a3b8: agreed 3, given 6: grade 3 \u2014 transaction hash and block in prose | cd1b4893dbf: agreed 7, given 5: grade 7 \u2014 \"while\" contrast, a sentence that tells the viewer how long to look, a caveat ending | c62c71fd14b:"
+        }
+      ]
     }
   ]
 }

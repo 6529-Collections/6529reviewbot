@@ -162,7 +162,7 @@ test("the example config in the docs parses", () => {
     fs.readFileSync(path.join(root, "templates/language-repository-config.yml"), "utf8"),
     "templates/language-repository-config.yml"
   );
-  assert.equal(template.language.writer, "v0.10.1");
+  assert.equal(template.language.writer, "v0.10.2");
 });
 
 test("comment commands can request the language kind", () => {
@@ -226,6 +226,19 @@ test("the bot's release record loads and answers calibration lookups", () => {
   for (const entry of v0101.calibration.filter((item) => item.voice !== "curatorial")) {
     assert.match(entry.notes, /^Copied from v0\.10\.0 /, "an unchanged voice's result is marked as a copy");
   }
+  const v0102 = languageJudge.findWriterRelease(record, "v0.10.2");
+  assert.equal(v0102.commit, "c4367d585cea663be630b97356a8654455a3b3ab", "v0.10.2 is approved at its tagged commit");
+  for (const entry of v0102.calibration.filter((item) => item.voice !== "curatorial")) {
+    assert.match(entry.notes, /^Copied from v0[.]10[.]1 [(]checked /, "an unchanged voice's result is marked as a copy");
+  }
+  assert.deepEqual(
+    v0102.calibration.map((item) => item.voice).sort(),
+    [...languageJudge.LANGUAGE_VOICES].sort(),
+    "v0.10.2 has a claude-opus-5-5 result in every voice"
+  );
+  const curatorial = v0102.calibration.find((item) => item.voice === "curatorial");
+  assert.equal(curatorial.checkedOn, "2026-12-05", "curatorial was calibrated again");
+  assert.doesNotMatch(curatorial.notes, /^Copied from /, "the fresh curatorial result is not marked as a copy");
   assert.equal(languageJudge.findWriterRelease(record, "v9.9.9"), null);
 
   const withResults = languageJudge.normalizeLanguageJudgeRecord(
