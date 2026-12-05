@@ -217,7 +217,7 @@ policy defines a cap, central policy remains in force.
 
 ```text
 language:
-  writer: v0.10.1               # approved 6529 Writer release tag, required
+  writer: v0.10.2               # approved 6529 Writer release tag, required
   voice: technical              # voice of a file no pattern matches, required
   voices:                       # path pattern to voice, first match wins
     "contracts/**": solidity

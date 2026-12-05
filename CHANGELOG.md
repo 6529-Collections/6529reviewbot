@@ -8,6 +8,13 @@ stabilized.
 
 ## Unreleased
 
+- Approved 6529 Writer v0.10.2 for the `language` kind, pinned to commit
+  `c4367d5`, and moved the example configs to it. Its calibration prompts
+  match v0.10.1 apart from the version number in every voice but curatorial,
+  whose voice page now puts a work's title in double quotes in alt text, so
+  those claude-opus-5-5 results are copied from v0.10.1 and marked as copies;
+  curatorial was calibrated again and is not calibrated. v0.10.1 and v0.10.0
+  stay approved.
 - Moved 6529bot's default model from `claude-opus-4-8` to `claude-opus-5-5` at
   medium effort: the model catalog default, this repository's self-review lane,
   the reusable workflow and the responsiveness visual review follow it, and
