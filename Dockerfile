@@ -15,6 +15,8 @@ ENV NODE_ENV=production \
 WORKDIR /app
 
 RUN apt-get update \
+  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --only-upgrade --no-remove \
+    '?and(?installed,?upgradable,?codename(-security$))' \
   && apt-get install -y --no-install-recommends ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
