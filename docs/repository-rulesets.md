@@ -26,9 +26,12 @@ can review and merge their own pull request. For outside contributions,
 a maintainer must review the change and decide to approve it before
 merging. GitHub records who merged it and requires zero approval events.
 
-GitHub calls the team's permission to update `main` through a pull
-request a bypass. It grants no permission to skip checks, create tags
-or change rules. Review bypass use in private operator evidence.
+Verify two separate rulesets on `main`. The first contains only the
+update rule. GitHub calls the team's permission to update the branch
+through a pull request a bypass. The second requires the pull request,
+resolved conversations and both checks. It has no bypass actors.
+Record this separation and review bypass use in private operator
+evidence. Tag and administration permissions are separate.
 
 Do not require CodeRabbit while its review quota is rate-limited. Treat
 CodeRabbit comments as useful review input when available, not as a required
