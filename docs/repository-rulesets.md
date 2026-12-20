@@ -7,27 +7,23 @@ in GitHub before broad community release.
 
 ## Protected Branches
 
-Protect `main` before using this repository for production dogfood or public
-release tags.
-
-Recommended `main` rules:
+The rules for `main` apply to administrators and maintainers too.
 
 - require pull requests before merging;
 - require conversation resolution before merging;
-- require code owner review from the active maintainer set in
-  `.github/CODEOWNERS`;
+- restrict merges to the maintainer team through pull requests;
 - require the `check` and `dependency-review` pull request checks;
 - require branches to be up to date before merge when GitHub reports the
   branch is out of date;
 - disallow force pushes and branch deletion;
-- keep bypass permissions narrow and review bypass use in private operator
-  evidence.
+- keep checks mandatory for everyone.
 
-`.github/CODEOWNERS` currently assigns default ownership and high-risk
-repository areas to the active individual maintainers: `@punk6529`, `@ragnep`,
-`@gelatogenesis`, `@simo6529`, and `@prxt6529`. Replace or supplement those
-owners with a dedicated 6529 maintainer team before broad community release
-when the GitHub team is ready.
+`.github/CODEOWNERS` requests a code owner review. The update rule
+limits merges to the dedicated 6529 maintainer team.
+One maintainer can review and merge their own pull request. A
+maintainer reviews and approves contributions from others before merging.
+GitHub records who merged the pull request and requires no separate
+approval event. The team's permission covers the update rule alone.
 
 Do not require CodeRabbit while its review quota is rate-limited. Treat
 CodeRabbit comments as useful review input when available, not as a required
