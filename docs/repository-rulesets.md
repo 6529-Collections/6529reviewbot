@@ -7,7 +7,9 @@ in GitHub before broad community release.
 
 ## Protected Branches
 
-The rules for `main` apply to administrators and maintainers too.
+Verify protection on `main` before using this repository for production
+dogfood or public release tags. Administrators and maintainers follow
+the same rules.
 
 - require pull requests before merging;
 - require conversation resolution before merging;
@@ -18,12 +20,15 @@ The rules for `main` apply to administrators and maintainers too.
 - disallow force pushes and branch deletion;
 - keep checks mandatory for everyone.
 
-`.github/CODEOWNERS` requests a code owner review. The update rule
-limits merges to the dedicated 6529 maintainer team.
-One maintainer can review and merge their own pull request. A
-maintainer reviews and approves contributions from others before merging.
-GitHub records who merged the pull request and requires no separate
-approval event. The team's permission covers the update rule alone.
+`.github/CODEOWNERS` requests an advisory code owner review. The update
+rule limits merges to the dedicated 6529 maintainer team. One member
+can review and merge their own pull request. For outside contributions,
+a maintainer must review the change and decide to approve it before
+merging. GitHub records who merged it and requires zero approval events.
+
+GitHub calls the team's permission to update `main` through a pull
+request a bypass. It grants no permission to skip checks, create tags
+or change rules. Review bypass use in private operator evidence.
 
 Do not require CodeRabbit while its review quota is rate-limited. Treat
 CodeRabbit comments as useful review input when available, not as a required
