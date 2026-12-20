@@ -7,27 +7,32 @@ in GitHub before broad community release.
 
 ## Protected Branches
 
-Protect `main` before using this repository for production dogfood or public
-release tags.
-
-Recommended `main` rules:
+Verify protection on `main` before using this repository for production
+dogfood or public release tags. Administrators and maintainers follow
+the same rules.
 
 - require pull requests before merging;
 - require conversation resolution before merging;
-- require code owner review from the active maintainer set in
-  `.github/CODEOWNERS`;
+- restrict merges to the maintainer team through pull requests;
 - require the `check` and `dependency-review` pull request checks;
 - require branches to be up to date before merge when GitHub reports the
   branch is out of date;
 - disallow force pushes and branch deletion;
-- keep bypass permissions narrow and review bypass use in private operator
-  evidence.
+- keep checks mandatory for everyone.
 
-`.github/CODEOWNERS` currently assigns default ownership and high-risk
-repository areas to the active individual maintainers: `@punk6529`, `@ragnep`,
-`@gelatogenesis`, `@simo6529`, and `@prxt6529`. Replace or supplement those
-owners with a dedicated 6529 maintainer team before broad community release
-when the GitHub team is ready.
+`.github/CODEOWNERS` requests an advisory code owner review. The update
+rule limits merges to the dedicated 6529 maintainer team. One member
+can review and merge their own pull request. For outside contributions,
+a maintainer must review the change and decide to approve it before
+merging. GitHub records who merged it and requires zero approval events.
+
+Verify two separate rulesets on `main`. The first contains only the
+update rule. GitHub calls the team's permission to update the branch
+through a pull request a bypass. The second has no bypass actors.
+It blocks force pushes and deletion and requires a pull request,
+resolved conversations and both checks on a branch up to date with
+`main`. Record these protections and review bypass use in private
+operator evidence. Tag and administration permissions are separate.
 
 Do not require CodeRabbit while its review quota is rate-limited. Treat
 CodeRabbit comments as useful review input when available, not as a required
