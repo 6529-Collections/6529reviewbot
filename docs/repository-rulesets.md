@@ -28,10 +28,11 @@ merging. GitHub records who merged it and requires zero approval events.
 
 Verify two separate rulesets on `main`. The first contains only the
 update rule. GitHub calls the team's permission to update the branch
-through a pull request a bypass. The second requires the pull request,
-resolved conversations and both checks. It has no bypass actors.
-Record this separation and review bypass use in private operator
-evidence. Tag and administration permissions are separate.
+through a pull request a bypass. The second has no bypass actors.
+It blocks force pushes and deletion and requires a pull request,
+resolved conversations and both checks on a branch up to date with
+`main`. Record these protections and review bypass use in private
+operator evidence. Tag and administration permissions are separate.
 
 Do not require CodeRabbit while its review quota is rate-limited. Treat
 CodeRabbit comments as useful review input when available, not as a required
