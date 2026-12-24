@@ -6,6 +6,35 @@ This project is public and MIT licensed, but it is also security-sensitive
 automation. Contributions should preserve the bot's trust boundaries and cost
 controls.
 
+## Contributing inference
+
+Before you start, check the [help wanted
+issues](https://github.com/6529-Collections/6529reviewbot/labels/help%20wanted). If you
+contribute from outside the team, claim an available issue with that label before
+preparing a pull request. Start with
+[`scripts/review-lanes-test.cjs`](scripts/review-lanes-test.cjs).
+
+### Check which reviews a change requests
+
+Use a fictional list of changed paths. Predict which reviews each file needs alone, then
+predict the result when both change. Compare those predictions with the existing local
+fixtures. Try the same list in reverse order.
+
+Document the selection rule behind each expectation. Reduce a disagreement to a test
+with one positive case and a nearby control. Keep the exercise local, with no real
+GitHub events, model calls or execution of contributor code.
+
+You can give an AI agent this starting prompt.
+
+> Check whether two related file changes request the expected reviews without
+> duplicating work. Identify the relevant source and one counterexample to try. Give me
+> a plan, the expected result and what remains unverified. Use only public material. Do
+> not post, push or take any live action.
+
+Check each suggestion yourself. Share one reproducible example with the revision you
+checked and what you ruled out. Combine duplicate findings before submitting a report.
+Use [SECURITY.md](SECURITY.md) for sensitive reports.
+
 ## Reporting a bug
 
 Report bugs, ideas and documentation problems as
